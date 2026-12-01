@@ -1,0 +1,23 @@
+name: Irfanullah
+tagline: Aspiring medical image analysis engineer. Applying to the MAIA Erasmus Mundus
+  Joint Master.
+about: 'I build reproducible deep-learning pipelines for medical imaging: classification,
+  ordinal grading and segmentation across dermoscopy, radiography, MRI, ultrasound,
+  fundus and histopathology. Every project uses a leakage-aware split, an honest baseline
+  on the same split, and explainability.
+
+  '
+links:
+  github: https://github.com/send-to-irfan
+  linkedin: ''
+  email: ''
+  kaggle: ''
+skills:
+- PyTorch
+- timm
+- Albumentations
+- scikit-learn
+- MONAI (learning)
+- Grad-CAM
+- Colab/Kaggle GPUs
+- Git

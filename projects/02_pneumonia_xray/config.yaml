@@ -1,0 +1,27 @@
+name: 02_pneumonia_xray
+title: Pneumonia Detection from Chest X-rays
+modality: Chest X-ray
+kaggle:
+  type: dataset
+  slug: paultimothymooney/chest-xray-pneumonia
+  url: https://www.kaggle.com/datasets/paultimothymooney/chest-xray-pneumonia
+summary: Pneumonia vs normal on paediatric chest radiographs, with a proper re-split
+  (the official val set has only 16 images).
+beat: Most notebooks report on the tiny official test set. Here a stratified re-split
+  protocol with AUC, sensitivity/specificity and Grad-CAM.
+ideas:
+- CLAHE preprocessing
+- Imbalance handling
+- Grad-CAM check that the model looks at lungs not text markers
+- Calibration
+data:
+  img_size: 384
+  pre: clahe
+  ignore_dirs:
+  - __MACOSX
+aug:
+  rotate: 10
+  scale: 0.08
+train:
+  epochs: 20
+  batch_size: 20

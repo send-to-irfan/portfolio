@@ -1,0 +1,25 @@
+name: 04_covid_radiography
+title: COVID-19 Radiography (4-class chest X-ray)
+modality: Chest X-ray
+kaggle:
+  type: dataset
+  slug: tawsifurrahman/covid19-radiography-database
+  url: https://www.kaggle.com/datasets/tawsifurrahman/covid19-radiography-database
+summary: COVID, lung opacity, viral pneumonia, normal. Heavily imbalanced.
+beat: Many notebooks quote accuracy only. Report macro-F1 and balanced accuracy and
+  use class-weighted loss plus mixup.
+ideas:
+- Lung-mask-cropped input using the provided masks
+- Shortcut-learning analysis
+- Class-imbalance ablation
+data:
+  img_size: 320
+  label_from: grandparent
+  ignore_dirs:
+  - masks
+aug:
+  rotate: 10
+train:
+  epochs: 18
+  batch_size: 24
+  mixup: 0.2

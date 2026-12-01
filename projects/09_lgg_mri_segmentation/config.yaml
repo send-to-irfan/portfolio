@@ -1,0 +1,35 @@
+name: 09_lgg_mri_segmentation
+title: Brain MRI Lesion Segmentation (LGG, U-Net)
+modality: MRI (segmentation)
+task: segmentation
+kaggle:
+  type: dataset
+  slug: mateuszbuda/lgg-mri-segmentation
+  url: https://www.kaggle.com/datasets/mateuszbuda/lgg-mri-segmentation
+summary: FLAIR abnormality segmentation on 110 patients, split by patient to avoid
+  leakage.
+beat: Public notebooks usually split by slice (leaky) and report inflated Dice. This
+  uses a patient-level split and reports Dice/IoU including tumour-only slices.
+ideas:
+- UNet++ vs Unet vs Linknet
+- Boundary-aware loss
+- Focal-Tversky loss
+- Test-time augmentation
+data:
+  kind: seg
+  img_size: 256
+  mask_suffix: _mask
+model:
+  arch: Unet
+  encoder: efficientnet-b4
+aug:
+  rotate: 20
+  scale: 0.15
+train:
+  epochs: 40
+  batch_size: 16
+  lr: 0.0003
+  weight_decay: 0.01
+  patience: 10
+explain:
+  gradcam: false

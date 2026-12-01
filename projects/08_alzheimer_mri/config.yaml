@@ -1,0 +1,28 @@
+name: 08_alzheimer_mri
+title: Alzheimer's Disease Staging from MRI
+modality: MRI
+kaggle:
+  type: dataset
+  slug: uraninjo/augmented-alzheimer-mri-dataset
+  url: https://www.kaggle.com/datasets/uraninjo/augmented-alzheimer-mri-dataset
+summary: Non / very mild / mild / moderate demented slices. Imbalanced in the original
+  data.
+beat: Class imbalance and augmented copies inflate public results. This project trains
+  only on the ORIGINAL images (augmented folder excluded to avoid leaked copies),
+  with class-weighted loss, balanced sampling and macro metrics.
+ideas:
+- Ordinal loss variant
+- Slice-leakage analysis
+- Grad-CAM on the hippocampal region
+data:
+  img_size: 256
+  ignore_dirs:
+  - AugmentedAlzheimerDataset
+  - __MACOSX
+aug:
+  rotate: 8
+  scale: 0.05
+train:
+  epochs: 20
+  batch_size: 32
+  balanced_sampler: true

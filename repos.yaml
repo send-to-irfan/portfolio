@@ -1,0 +1,12 @@
+user: send-to-irfan
+repos:
+  01_skin_cancer: maia-skin-cancer
+  02_pneumonia_xray: maia-pneumonia-xray
+  03_brain_tumor_mri: maia-brain-tumor-mri
+  04_covid_radiography: maia-covid-radiography
+  05_malaria_cells: maia-malaria-cells
+  06_breast_ultrasound: maia-breast-ultrasound
+  07_lung_colon_histopathology: maia-lung-colon-histopathology
+  08_alzheimer_mri: maia-alzheimer-mri
+  09_lgg_mri_segmentation: maia-lgg-mri-segmentation
+  10_aptos_diabetic_retinopathy: maia-aptos-diabetic-retinopathy

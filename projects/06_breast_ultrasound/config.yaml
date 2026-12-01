@@ -1,0 +1,27 @@
+name: 06_breast_ultrasound
+title: Breast Ultrasound Lesion Classification
+modality: Ultrasound
+kaggle:
+  type: dataset
+  slug: aryashah2k/breast-ultrasound-images-dataset
+  url: https://www.kaggle.com/datasets/aryashah2k/breast-ultrasound-images-dataset
+summary: Benign / malignant / normal on BUSI (780 images, small and noisy).
+beat: Small data, so the win is strong regularisation, 5-fold ensembling and honest
+  CV rather than bigger networks.
+ideas:
+- 5-fold ensemble
+- Mask-guided cropping using the provided GT masks
+- Uncertainty estimation
+data:
+  img_size: 320
+  ignore_substr:
+  - _mask
+aug:
+  rotate: 15
+  scale: 0.15
+train:
+  epochs: 40
+  batch_size: 16
+  folds: 5
+  mixup: 0.2
+  patience: 12

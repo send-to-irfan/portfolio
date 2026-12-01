@@ -1,0 +1,24 @@
+name: 07_lung_colon_histopathology
+title: Lung and Colon Cancer Histopathology (LC25000)
+modality: Histopathology
+kaggle:
+  type: dataset
+  slug: andrewmvd/lung-and-colon-cancer-histopathological-images
+  url: https://www.kaggle.com/datasets/andrewmvd/lung-and-colon-cancer-histopathological-images
+summary: 5-class tissue classification (lung/colon adenocarcinoma, benign, squamous).
+beat: Accuracy saturates near 100 percent here, so contribute a robustness analysis
+  with stain augmentation instead of chasing decimals.
+ideas:
+- Stain-colour augmentation robustness test
+- Augmented-copy leakage discussion
+- Feature embeddings with UMAP
+data:
+  img_size: 256
+aug:
+  vflip: true
+  rotate: 180
+  color_jitter: true
+train:
+  epochs: 8
+  batch_size: 32
+  max_samples: 12000

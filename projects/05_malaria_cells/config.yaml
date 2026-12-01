@@ -1,0 +1,29 @@
+name: 05_malaria_cells
+title: Malaria Parasite Detection in Blood Smears
+modality: Microscopy
+kaggle:
+  type: dataset
+  slug: iarunava/cell-images-for-detecting-malaria
+  url: https://www.kaggle.com/datasets/iarunava/cell-images-for-detecting-malaria
+summary: Parasitized vs uninfected single-cell images (about 27.5k).
+beat: Cells are small so low resolution suffices. Aim for top accuracy with a cheap
+  model and calibrated probabilities.
+ideas:
+- Efficiency study (accuracy vs params and latency)
+- Rotation-invariant augmentation
+- Distillation into a tiny mobile model
+model:
+  name: efficientnet_b0.ra_in1k
+data:
+  img_size: 128
+  ignore_dirs:
+  - __MACOSX
+aug:
+  vflip: true
+  rotate: 180
+  color_jitter: true
+train:
+  epochs: 12
+  batch_size: 64
+  lr: 0.0005
+  weight_decay: 0.01

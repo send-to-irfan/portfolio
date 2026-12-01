@@ -1,0 +1,22 @@
+name: 03_brain_tumor_mri
+title: Brain Tumour MRI Classification (4 classes)
+modality: MRI
+kaggle:
+  type: dataset
+  slug: masoudnickparvar/brain-tumor-mri-dataset
+  url: https://www.kaggle.com/datasets/masoudnickparvar/brain-tumor-mri-dataset
+summary: Glioma / meningioma / pituitary / no tumour.
+beat: Public CNNs already score high, so the edge comes from rigorous evaluation (macro-F1,
+  per-class recall), ensembling and explainability.
+ideas:
+- Swin/ConvNeXt vs CNN comparison
+- Ablation of augmentations
+- Grad-CAM tumour localisation sanity check
+data:
+  img_size: 384
+aug:
+  rotate: 15
+train:
+  epochs: 20
+  batch_size: 20
+  folds: 1
