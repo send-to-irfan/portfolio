@@ -44,7 +44,7 @@
   <header id="hero"></header>
   <div class="bar" id="bar"></div>
   <div class="grid" id="grid"></div>
-  <footer>Metrics are measured on a held-out test split. Each project is compared against a plain ResNet baseline trained on the identical split.</footer>
+  <footer id="foot"></footer>
 </main>
 <dialog id="dlg"></dialog>
 <script>
@@ -53,7 +53,13 @@ const LABEL = {auc:"AUC",accuracy:"Accuracy",macro_f1:"Macro-F1",qwk:"QWK",dice:
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let data, filter = "All";
 
-fetch("projects.json").then(r => r.json()).then(d => { data = d; hero(); bar(); grid(); });
+fetch("projects.json").then(r => r.json()).then(d => { data = d; hero(); bar(); grid(); foot(); });
+function foot() {
+  const any = data.projects.some(p => p.ours);
+  document.getElementById("foot").textContent = any
+    ? "Metrics are measured on a held-out test split. Each project is compared against a plain ResNet baseline trained on the identical split."
+    : "Projects are implemented and published on GitHub; training results will appear here as each run completes.";
+}
 
 function hero() {
   const p = data.profile, l = p.links || {};
