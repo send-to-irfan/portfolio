@@ -19,6 +19,8 @@ DOCS = REPO / "docs"
 START, END = "<!-- MI-PROJECTS:START -->", "<!-- MI-PROJECTS:END -->"
 LABEL = {"auc": "AUC", "accuracy": "Accuracy", "macro_f1": "Macro-F1", "qwk": "QWK", "dice": "Dice", "iou": "IoU"}
 FIGS = ["confusion.png", "gradcam.png", "predictions.png", "roc.png", "curves.png"]
+ICONS = {"Dermoscopy": "dermatology", "Chest X-ray": "pulmonology", "MRI": "neurology", "Microscopy": "microbiology",
+         "Ultrasound": "monitor_heart", "Histopathology": "biotech", "Retinal fundus": "visibility"}
 CHIP = "px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm"
 e = html.escape
 
@@ -45,7 +47,7 @@ def card(p):
     return f'''          <article class="h-full bg-surface-card border border-outline-variant rounded-md p-lg flex flex-col justify-between gap-md hover:border-primary transition-colors duration-state-change ease-state-change">
             <div class="flex flex-col gap-sm">
               <header class="flex items-start justify-between gap-md">
-                <h3 class="font-headline text-title-md text-on-surface">{e(p["title"])}</h3>
+                <h3 class="font-headline text-title-md text-on-surface inline-flex items-start gap-sm"><span class="material-symbols-outlined text-primary" aria-hidden="true">{ICONS.get(p["modality"].split(" (")[0], "biotech")}</span><span>{e(p["title"])}</span></h3>
                 <span class="inline-flex items-center px-sm py-xs rounded-sm bg-primary-container text-on-primary-container font-mono text-mono-sm shrink-0">{e(p["modality"])}</span>
               </header>
               <p class="font-body text-body-sm text-on-surface-variant text-pretty">{e(p["summary"])}</p>
