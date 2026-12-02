@@ -596,7 +596,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <!-- Project 2: SirahMaps -->
           <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full bg-surface-card border border-outline-variant rounded-md p-lg flex flex-col justify-between gap-lg hover:border-primary transition-colors duration-state-change ease-state-change">
             <div class="flex flex-col gap-md">
-              <div class="w-full aspect-[16/9] rounded-md border border-outline-variant bg-gradient-to-br from-primary-container to-surface-subtle flex items-center justify-center" aria-hidden="true"><span class="material-symbols-outlined text-primary" style="font-size:64px">map</span></div>
+              <img src="img/projects/sirahmaps.jpg" alt="SirahMaps web platform" loading="lazy" class="w-full aspect-[16/9] object-cover object-top rounded-md border border-outline-variant">
               <header class="flex items-start justify-between gap-md">
                 <h3 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">
                   SirahMaps: Multilingual Educational SaaS &amp; Mobile App
@@ -608,7 +608,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
               <ul class="flex flex-col gap-sm text-body-md text-on-surface-variant list-disc pl-md">
                 <li class="text-pretty" data-design-text-token="body-md">
-                  Engineered secure OAuth authentication, subscription billing, payment webhooks, and automated verification on a multilingual MERN architecture.
+                  SirahMaps offers online interactive maps of the Prophet's Sīrah in multiple languages. I engineered secure OAuth authentication, subscription billing, payment webhooks, and automated verification on a multilingual MERN architecture.
                 </li>
                 <li class="text-pretty" data-design-text-token="body-md">
                   Built scalable REST APIs, administrative analytics dashboards, and educational game integrations deployed on AWS Elastic Beanstalk.
@@ -628,7 +628,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </div>
 
             <footer class="pt-md border-t border-outline-variant flex flex-wrap items-center gap-lg">
-              <span class="font-mono text-mono-sm text-on-surface-variant">Production platform · Android app in Google Play internal testing</span>
+              <a href="https://sirahmaps.com/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-xs font-label text-label-md text-primary hover:underline" data-design-text-token="label-md">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">open_in_new</span>
+                Live platform: sirahmaps.com
+              </a>
             </footer>
           </article>
 
