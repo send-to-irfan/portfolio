@@ -1,239 +1,152 @@
-{
-  "profile": {
-    "name": "Irfanullah",
-    "tagline": "Aspiring medical image analysis engineer. Applying to the MAIA Erasmus Mundus Joint Master.",
-    "about": "I build reproducible deep-learning pipelines for medical imaging: classification, ordinal grading and segmentation across dermoscopy, radiography, MRI, ultrasound, fundus and histopathology. Every project uses a leakage-aware split, an honest baseline on the same split, and explainability.\n",
-    "links": {
-      "github": "https://github.com/send-to-irfan",
-      "linkedin": "",
-      "email": "",
-      "kaggle": ""
+[
+  {
+    "name": "01_skin_cancer",
+    "title": "Skin Cancer Detection (Benign vs Malignant)",
+    "modality": "Dermoscopy",
+    "summary": "Binary lesion classification on ISIC dermoscopy images.",
+    "kaggle": {
+      "type": "dataset",
+      "slug": "fanconic/skin-cancer-malignant-vs-benign",
+      "url": "https://www.kaggle.com/datasets/fanconic/skin-cancer-malignant-vs-benign"
     },
-    "skills": [
-      "PyTorch",
-      "timm",
-      "Albumentations",
-      "scikit-learn",
-      "MONAI (learning)",
-      "Grad-CAM",
-      "Colab/Kaggle GPUs",
-      "Git"
-    ]
+    "repo_url": "https://github.com/send-to-irfan/maia-skin-cancer",
+    "ours": null,
+    "baseline": null,
+    "figures": []
   },
-  "projects": [
-    {
-      "name": "01_skin_cancer",
-      "title": "Skin Cancer Detection (Benign vs Malignant)",
-      "modality": "Dermoscopy",
-      "task": "classification",
-      "summary": "Binary lesion classification on ISIC dermoscopy images.",
-      "kaggle": {
-        "type": "dataset",
-        "slug": "fanconic/skin-cancer-malignant-vs-benign",
-        "url": "https://www.kaggle.com/datasets/fanconic/skin-cancer-malignant-vs-benign"
-      },
-      "ideas": [
-        "Sensitivity-first threshold tuning (a missed cancer is costly)",
-        "Colour-constancy preprocessing",
-        "Calibration with temperature scaling",
-        "External validation on ISIC 2019/2020"
-      ],
-      "repo_url": "https://github.com/send-to-irfan/maia-skin-cancer",
-      "ours": null,
-      "baseline": null,
-      "figures": []
+  {
+    "name": "02_pneumonia_xray",
+    "title": "Pneumonia Detection from Chest X-rays",
+    "modality": "Chest X-ray",
+    "summary": "Pneumonia vs normal on paediatric chest radiographs, with a proper re-split (the official val set has only 16 images).",
+    "kaggle": {
+      "type": "dataset",
+      "slug": "paultimothymooney/chest-xray-pneumonia",
+      "url": "https://www.kaggle.com/datasets/paultimothymooney/chest-xray-pneumonia"
     },
-    {
-      "name": "02_pneumonia_xray",
-      "title": "Pneumonia Detection from Chest X-rays",
-      "modality": "Chest X-ray",
-      "task": "classification",
-      "summary": "Pneumonia vs normal on paediatric chest radiographs, with a proper re-split (the official val set has only 16 images).",
-      "kaggle": {
-        "type": "dataset",
-        "slug": "paultimothymooney/chest-xray-pneumonia",
-        "url": "https://www.kaggle.com/datasets/paultimothymooney/chest-xray-pneumonia"
-      },
-      "ideas": [
-        "CLAHE preprocessing",
-        "Imbalance handling",
-        "Grad-CAM check that the model looks at lungs not text markers",
-        "Calibration"
-      ],
-      "repo_url": "https://github.com/send-to-irfan/maia-pneumonia-xray",
-      "ours": null,
-      "baseline": null,
-      "figures": []
+    "repo_url": "https://github.com/send-to-irfan/maia-pneumonia-xray",
+    "ours": null,
+    "baseline": null,
+    "figures": []
+  },
+  {
+    "name": "03_brain_tumor_mri",
+    "title": "Brain Tumour MRI Classification (4 classes)",
+    "modality": "MRI",
+    "summary": "Glioma / meningioma / pituitary / no tumour.",
+    "kaggle": {
+      "type": "dataset",
+      "slug": "masoudnickparvar/brain-tumor-mri-dataset",
+      "url": "https://www.kaggle.com/datasets/masoudnickparvar/brain-tumor-mri-dataset"
     },
-    {
-      "name": "03_brain_tumor_mri",
-      "title": "Brain Tumour MRI Classification (4 classes)",
-      "modality": "MRI",
-      "task": "classification",
-      "summary": "Glioma / meningioma / pituitary / no tumour.",
-      "kaggle": {
-        "type": "dataset",
-        "slug": "masoudnickparvar/brain-tumor-mri-dataset",
-        "url": "https://www.kaggle.com/datasets/masoudnickparvar/brain-tumor-mri-dataset"
-      },
-      "ideas": [
-        "Swin/ConvNeXt vs CNN comparison",
-        "Ablation of augmentations",
-        "Grad-CAM tumour localisation sanity check"
-      ],
-      "repo_url": "https://github.com/send-to-irfan/maia-brain-tumor-mri",
-      "ours": null,
-      "baseline": null,
-      "figures": []
+    "repo_url": "https://github.com/send-to-irfan/maia-brain-tumor-mri",
+    "ours": null,
+    "baseline": null,
+    "figures": []
+  },
+  {
+    "name": "04_covid_radiography",
+    "title": "COVID-19 Radiography (4-class chest X-ray)",
+    "modality": "Chest X-ray",
+    "summary": "COVID, lung opacity, viral pneumonia, normal. Heavily imbalanced.",
+    "kaggle": {
+      "type": "dataset",
+      "slug": "tawsifurrahman/covid19-radiography-database",
+      "url": "https://www.kaggle.com/datasets/tawsifurrahman/covid19-radiography-database"
     },
-    {
-      "name": "04_covid_radiography",
-      "title": "COVID-19 Radiography (4-class chest X-ray)",
-      "modality": "Chest X-ray",
-      "task": "classification",
-      "summary": "COVID, lung opacity, viral pneumonia, normal. Heavily imbalanced.",
-      "kaggle": {
-        "type": "dataset",
-        "slug": "tawsifurrahman/covid19-radiography-database",
-        "url": "https://www.kaggle.com/datasets/tawsifurrahman/covid19-radiography-database"
-      },
-      "ideas": [
-        "Lung-mask-cropped input using the provided masks",
-        "Shortcut-learning analysis",
-        "Class-imbalance ablation"
-      ],
-      "repo_url": "https://github.com/send-to-irfan/maia-covid-radiography",
-      "ours": null,
-      "baseline": null,
-      "figures": []
+    "repo_url": "https://github.com/send-to-irfan/maia-covid-radiography",
+    "ours": null,
+    "baseline": null,
+    "figures": []
+  },
+  {
+    "name": "05_malaria_cells",
+    "title": "Malaria Parasite Detection in Blood Smears",
+    "modality": "Microscopy",
+    "summary": "Parasitized vs uninfected single-cell images (about 27.5k).",
+    "kaggle": {
+      "type": "dataset",
+      "slug": "iarunava/cell-images-for-detecting-malaria",
+      "url": "https://www.kaggle.com/datasets/iarunava/cell-images-for-detecting-malaria"
     },
-    {
-      "name": "05_malaria_cells",
-      "title": "Malaria Parasite Detection in Blood Smears",
-      "modality": "Microscopy",
-      "task": "classification",
-      "summary": "Parasitized vs uninfected single-cell images (about 27.5k).",
-      "kaggle": {
-        "type": "dataset",
-        "slug": "iarunava/cell-images-for-detecting-malaria",
-        "url": "https://www.kaggle.com/datasets/iarunava/cell-images-for-detecting-malaria"
-      },
-      "ideas": [
-        "Efficiency study (accuracy vs params and latency)",
-        "Rotation-invariant augmentation",
-        "Distillation into a tiny mobile model"
-      ],
-      "repo_url": "https://github.com/send-to-irfan/maia-malaria-cells",
-      "ours": null,
-      "baseline": null,
-      "figures": []
+    "repo_url": "https://github.com/send-to-irfan/maia-malaria-cells",
+    "ours": null,
+    "baseline": null,
+    "figures": []
+  },
+  {
+    "name": "06_breast_ultrasound",
+    "title": "Breast Ultrasound Lesion Classification",
+    "modality": "Ultrasound",
+    "summary": "Benign / malignant / normal on BUSI (780 images, small and noisy).",
+    "kaggle": {
+      "type": "dataset",
+      "slug": "aryashah2k/breast-ultrasound-images-dataset",
+      "url": "https://www.kaggle.com/datasets/aryashah2k/breast-ultrasound-images-dataset"
     },
-    {
-      "name": "06_breast_ultrasound",
-      "title": "Breast Ultrasound Lesion Classification",
-      "modality": "Ultrasound",
-      "task": "classification",
-      "summary": "Benign / malignant / normal on BUSI (780 images, small and noisy).",
-      "kaggle": {
-        "type": "dataset",
-        "slug": "aryashah2k/breast-ultrasound-images-dataset",
-        "url": "https://www.kaggle.com/datasets/aryashah2k/breast-ultrasound-images-dataset"
-      },
-      "ideas": [
-        "5-fold ensemble",
-        "Mask-guided cropping using the provided GT masks",
-        "Uncertainty estimation"
-      ],
-      "repo_url": "https://github.com/send-to-irfan/maia-breast-ultrasound",
-      "ours": null,
-      "baseline": null,
-      "figures": []
+    "repo_url": "https://github.com/send-to-irfan/maia-breast-ultrasound",
+    "ours": null,
+    "baseline": null,
+    "figures": []
+  },
+  {
+    "name": "07_lung_colon_histopathology",
+    "title": "Lung and Colon Cancer Histopathology (LC25000)",
+    "modality": "Histopathology",
+    "summary": "5-class tissue classification (lung/colon adenocarcinoma, benign, squamous).",
+    "kaggle": {
+      "type": "dataset",
+      "slug": "andrewmvd/lung-and-colon-cancer-histopathological-images",
+      "url": "https://www.kaggle.com/datasets/andrewmvd/lung-and-colon-cancer-histopathological-images"
     },
-    {
-      "name": "07_lung_colon_histopathology",
-      "title": "Lung and Colon Cancer Histopathology (LC25000)",
-      "modality": "Histopathology",
-      "task": "classification",
-      "summary": "5-class tissue classification (lung/colon adenocarcinoma, benign, squamous).",
-      "kaggle": {
-        "type": "dataset",
-        "slug": "andrewmvd/lung-and-colon-cancer-histopathological-images",
-        "url": "https://www.kaggle.com/datasets/andrewmvd/lung-and-colon-cancer-histopathological-images"
-      },
-      "ideas": [
-        "Stain-colour augmentation robustness test",
-        "Augmented-copy leakage discussion",
-        "Feature embeddings with UMAP"
-      ],
-      "repo_url": "https://github.com/send-to-irfan/maia-lung-colon-histopathology",
-      "ours": null,
-      "baseline": null,
-      "figures": []
+    "repo_url": "https://github.com/send-to-irfan/maia-lung-colon-histopathology",
+    "ours": null,
+    "baseline": null,
+    "figures": []
+  },
+  {
+    "name": "08_alzheimer_mri",
+    "title": "Alzheimer's Disease Staging from MRI",
+    "modality": "MRI",
+    "summary": "Non / very mild / mild / moderate demented slices. Imbalanced in the original data.",
+    "kaggle": {
+      "type": "dataset",
+      "slug": "uraninjo/augmented-alzheimer-mri-dataset",
+      "url": "https://www.kaggle.com/datasets/uraninjo/augmented-alzheimer-mri-dataset"
     },
-    {
-      "name": "08_alzheimer_mri",
-      "title": "Alzheimer's Disease Staging from MRI",
-      "modality": "MRI",
-      "task": "classification",
-      "summary": "Non / very mild / mild / moderate demented slices. Imbalanced in the original data.",
-      "kaggle": {
-        "type": "dataset",
-        "slug": "uraninjo/augmented-alzheimer-mri-dataset",
-        "url": "https://www.kaggle.com/datasets/uraninjo/augmented-alzheimer-mri-dataset"
-      },
-      "ideas": [
-        "Ordinal loss variant",
-        "Slice-leakage analysis",
-        "Grad-CAM on the hippocampal region"
-      ],
-      "repo_url": "https://github.com/send-to-irfan/maia-alzheimer-mri",
-      "ours": null,
-      "baseline": null,
-      "figures": []
+    "repo_url": "https://github.com/send-to-irfan/maia-alzheimer-mri",
+    "ours": null,
+    "baseline": null,
+    "figures": []
+  },
+  {
+    "name": "09_lgg_mri_segmentation",
+    "title": "Brain MRI Lesion Segmentation (LGG, U-Net)",
+    "modality": "MRI (segmentation)",
+    "summary": "FLAIR abnormality segmentation on 110 patients, split by patient to avoid leakage.",
+    "kaggle": {
+      "type": "dataset",
+      "slug": "mateuszbuda/lgg-mri-segmentation",
+      "url": "https://www.kaggle.com/datasets/mateuszbuda/lgg-mri-segmentation"
     },
-    {
-      "name": "09_lgg_mri_segmentation",
-      "title": "Brain MRI Lesion Segmentation (LGG, U-Net)",
-      "modality": "MRI (segmentation)",
-      "task": "segmentation",
-      "summary": "FLAIR abnormality segmentation on 110 patients, split by patient to avoid leakage.",
-      "kaggle": {
-        "type": "dataset",
-        "slug": "mateuszbuda/lgg-mri-segmentation",
-        "url": "https://www.kaggle.com/datasets/mateuszbuda/lgg-mri-segmentation"
-      },
-      "ideas": [
-        "UNet++ vs Unet vs Linknet",
-        "Boundary-aware loss",
-        "Focal-Tversky loss",
-        "Test-time augmentation"
-      ],
-      "repo_url": "https://github.com/send-to-irfan/maia-lgg-mri-segmentation",
-      "ours": null,
-      "baseline": null,
-      "figures": []
+    "repo_url": "https://github.com/send-to-irfan/maia-lgg-mri-segmentation",
+    "ours": null,
+    "baseline": null,
+    "figures": []
+  },
+  {
+    "name": "10_aptos_diabetic_retinopathy",
+    "title": "Diabetic Retinopathy Grading (APTOS 2019, QWK)",
+    "modality": "Retinal fundus",
+    "summary": "5-grade DR severity as ordinal regression scored by quadratic weighted kappa. A real Kaggle competition with a public leaderboard.",
+    "kaggle": {
+      "type": "competition",
+      "slug": "aptos2019-blindness-detection",
+      "url": "https://www.kaggle.com/competitions/aptos2019-blindness-detection"
     },
-    {
-      "name": "10_aptos_diabetic_retinopathy",
-      "title": "Diabetic Retinopathy Grading (APTOS 2019, QWK)",
-      "modality": "Retinal fundus",
-      "task": "regression",
-      "summary": "5-grade DR severity as ordinal regression scored by quadratic weighted kappa. A real Kaggle competition with a public leaderboard.",
-      "kaggle": {
-        "type": "competition",
-        "slug": "aptos2019-blindness-detection",
-        "url": "https://www.kaggle.com/competitions/aptos2019-blindness-detection"
-      },
-      "ideas": [
-        "Pretrain on EyePACS/Messidor",
-        "Optimised thresholds",
-        "5-fold ensemble",
-        "Late submission to the leaderboard"
-      ],
-      "repo_url": "https://github.com/send-to-irfan/maia-aptos-diabetic-retinopathy",
-      "ours": null,
-      "baseline": null,
-      "figures": []
-    }
-  ]
-}
+    "repo_url": "https://github.com/send-to-irfan/maia-aptos-diabetic-retinopathy",
+    "ours": null,
+    "baseline": null,
+    "figures": []
+  }
+]

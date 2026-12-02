@@ -1,6 +1,6 @@
-# MAIA medical-imaging portfolio
+# Portfolio: Irfan Ullah
 
-Live site (GitHub Pages, source = `/docs`): https://send-to-irfan.github.io/maia-portfolio/
+Live site (GitHub Pages, source = `/docs`): https://send-to-irfan.github.io/portfolio/
 
 Ten independent projects, one repository each:
 
@@ -18,7 +18,7 @@ Ten independent projects, one repository each:
 ## Update after training a project
 Clone the project repos next to this one (`../maia-skin-cancer`, ...), then:
 ```bash
-python tools/build_portfolio.py        # reads ../<repo>/results/*/metrics.json, writes docs/projects.json + docs/img/
+python tools/build_portfolio.py        # reads ../<repo>/results/*/metrics.json, fills the project cards in docs/index.html + docs/img/
 git add -A && git commit -m "Update results" && git push
 ```
-Edit `portfolio.yaml` for your name, bio, links and skills.
+The page itself is `docs/index.html` (hand-designed); only the section between `MI-PROJECTS:START/END` is generated.

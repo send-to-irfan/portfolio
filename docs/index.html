@@ -1,108 +1,1134 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Medical Imaging Portfolio</title>
-<style>
-  :root { --bg:#fafaf8; --fg:#1c1d1f; --mut:#62666d; --card:#fff; --line:#e4e4df; --acc:#0f6e6e; --acc2:#e8f3f2; }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg:#131517; --fg:#ececea; --mut:#9a9fa6; --card:#1b1e21; --line:#2c3035; --acc:#5fc4c0; --acc2:#17292a; }
-  }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
-  main { max-width: 1040px; margin: 0 auto; padding: 56px 24px 80px; }
-  h1 { font-size: 2.4rem; margin: 0 0 6px; letter-spacing: -.02em; }
-  .tag { color: var(--acc); font-weight: 600; margin: 0 0 14px; }
-  .about { max-width: 720px; color: var(--mut); }
-  .links a { margin-right: 16px; color: var(--acc); text-decoration: none; font-weight: 600; }
-  .skills span { display:inline-block; background:var(--acc2); color:var(--acc); border-radius:99px; padding:2px 12px; margin:4px 6px 0 0; font-size:.85rem; }
-  .bar { display:flex; gap:8px; flex-wrap:wrap; margin: 36px 0 18px; }
-  .bar button { border:1px solid var(--line); background:var(--card); color:var(--fg); padding:6px 14px; border-radius:99px; cursor:pointer; font:inherit; font-size:.9rem; }
-  .bar button.on { background:var(--acc); color:#fff; border-color:var(--acc); }
-  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(310px,1fr)); gap:18px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; cursor:pointer; transition:transform .12s, border-color .12s; }
-  .card:hover { transform: translateY(-2px); border-color: var(--acc); }
-  .card h3 { margin:0 0 4px; font-size:1.05rem; }
-  .mod { color:var(--mut); font-size:.82rem; text-transform:uppercase; letter-spacing:.06em; }
-  .card p { margin:10px 0; color:var(--mut); font-size:.92rem; }
-  .metric { display:flex; gap:14px; flex-wrap:wrap; font-size:.85rem; }
-  .metric b { font-size:1.15rem; display:block; color:var(--fg); }
-  .pending { color:var(--mut); font-style:italic; font-size:.85rem; }
-  .up { color:#18794e; font-weight:600; }
-  dialog { border:1px solid var(--line); border-radius:14px; background:var(--card); color:var(--fg); max-width:880px; width:92vw; padding:26px; }
-  dialog::backdrop { background:rgba(0,0,0,.55); }
-  dialog img { max-width:100%; border-radius:8px; border:1px solid var(--line); margin:8px 0; }
-  table { border-collapse:collapse; width:100%; font-size:.9rem; margin:10px 0; }
-  td, th { border-bottom:1px solid var(--line); padding:6px 8px; text-align:left; }
-  .x { float:right; background:none; border:0; color:var(--fg); font-size:1.5rem; cursor:pointer; }
-  footer { margin-top:50px; color:var(--mut); font-size:.85rem; }
-</style>
-</head>
-<body>
-<main>
-  <header id="hero"></header>
-  <div class="bar" id="bar"></div>
-  <div class="grid" id="grid"></div>
-  <footer id="foot"></footer>
-</main>
-<dialog id="dlg"></dialog>
-<script>
-const KEYS = ["auc","accuracy","macro_f1","qwk","dice","iou"];
-const LABEL = {auc:"AUC",accuracy:"Accuracy",macro_f1:"Macro-F1",qwk:"QWK",dice:"Dice",iou:"IoU"};
-const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let data, filter = "All";
-
-fetch("projects.json").then(r => r.json()).then(d => { data = d; hero(); bar(); grid(); foot(); });
-function foot() {
-  const any = data.projects.some(p => p.ours);
-  document.getElementById("foot").textContent = any
-    ? "Metrics are measured on a held-out test split. Each project is compared against a plain ResNet baseline trained on the identical split."
-    : "Projects are implemented and published on GitHub; training results will appear here as each run completes.";
-}
-
-function hero() {
-  const p = data.profile, l = p.links || {};
-  const links = Object.entries(l).filter(([,v]) => v).map(([k,v]) => `<a href="${esc(v)}">${esc(k)}</a>`).join("");
-  document.getElementById("hero").innerHTML =
-    `<h1>${esc(p.name)}</h1><p class="tag">${esc(p.tagline)}</p><p class="about">${esc(p.about)}</p>
-     <p class="links">${links}</p><div class="skills">${(p.skills||[]).map(s=>`<span>${esc(s)}</span>`).join("")}</div>`;
-}
-function bar() {
-  const mods = ["All", ...new Set(data.projects.map(p => p.modality))];
-  const el = document.getElementById("bar");
-  el.innerHTML = mods.map(m => `<button class="${m===filter?"on":""}" data-m="${esc(m)}">${esc(m)}</button>`).join("");
-  el.onclick = e => { if (e.target.dataset.m) { filter = e.target.dataset.m; bar(); grid(); } };
-}
-function headline(r) {
-  if (!r) return null;
-  const k = KEYS.find(k => r.test[k] != null); return k ? [k, r.test[k]] : null;
-}
-function metrics(p) {
-  const h = headline(p.ours);
-  if (!h) return `<span class="pending">results pending: train on Colab and copy into results/</span>`;
-  const b = p.baseline && p.baseline.test[h[0]];
-  const d = b != null ? ` <span class="up">${(h[1]-b>=0?"+":"")}${(h[1]-b).toFixed(4)} vs baseline</span>` : "";
-  return `<div class="metric"><div><b>${h[1].toFixed(4)}</b>${LABEL[h[0]]}${d}</div></div>`;
-}
-function grid() {
-  const g = document.getElementById("grid");
-  g.innerHTML = data.projects.filter(p => filter==="All" || p.modality===filter).map(p =>
-    `<div class="card" data-n="${p.name}"><div class="mod">${esc(p.modality)}</div><h3>${esc(p.title)}</h3>
-     <p>${esc(p.summary)}</p>${metrics(p)}</div>`).join("");
-  g.onclick = e => { const c = e.target.closest(".card"); if (c) open(c.dataset.n); };
-}
-function open(n) {
-  const p = data.projects.find(x => x.name === n), dlg = document.getElementById("dlg");
-  const rows = p.ours ? Object.keys(p.ours.test).filter(k => typeof p.ours.test[k] === "number" && k !== "n").map(k =>
-    `<tr><td>${esc(k)}</td><td>${p.baseline && p.baseline.test[k]!=null ? p.baseline.test[k].toFixed(4) : "-"}</td><td><b>${p.ours.test[k].toFixed(4)}</b></td></tr>`).join("") : "";
-  dlg.innerHTML = `<button class="x" onclick="dlg.close()">&times;</button><div class="mod">${esc(p.modality)}</div><h2>${esc(p.title)}</h2>
-    <p>${esc(p.summary)}</p><p>${p.repo_url ? `<a href="${esc(p.repo_url)}">Source code (GitHub)</a> &middot; ` : ""}<a href="${esc(p.kaggle.url)}">Dataset on Kaggle</a>${p.ours ? ` &middot; ${esc(p.ours.model)} @ ${p.ours.img_size}px, ${p.ours.folds} fold(s)` : ""}</p>
-    ${rows ? `<table><tr><th>metric (test)</th><th>ResNet baseline</th><th>ours</th></tr>${rows}</table>` : `<p class="pending">No results yet.</p>`}
-    ${p.figures.map(f => `<img src="${esc(f)}" alt="">`).join("")}
-    <h4>Extensions</h4><ul>${p.ideas.map(i => `<li>${esc(i)}</li>`).join("")}</ul>`;
-  dlg.showModal();
-}
+<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Irfan Ullah — Medical Image Analysis, Deep Learning &amp; Software Engineering</title>
+  <meta name="description" content="Irfan Ullah: software engineer and aspiring medical image analysis researcher. Ten open-source PyTorch projects in medical imaging: classification, segmentation and disease grading on X-ray, MRI, dermoscopy, ultrasound, fundus and histopathology images.">
+  <meta name="keywords" content="medical image analysis, medical imaging, deep learning, computer vision, image segmentation, U-Net, PyTorch, chest X-ray, MRI, histopathology, diabetic retinopathy, Grad-CAM, explainable AI, MAIA, Erasmus Mundus">
+  <link rel="canonical" href="https://send-to-irfan.github.io/portfolio/">
+  <meta property="og:title" content="Irfan Ullah: Medical Image Analysis &amp; Software Engineering">
+  <meta property="og:description" content="Ten open-source medical-imaging deep-learning projects with honest baselines and explainability.">
+  <meta property="og:url" content="https://send-to-irfan.github.io/portfolio/">
+  <meta property="og:type" content="website">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1D4ED8',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EFF6FF',
+        'on-primary-container': '#002682',
+        'surface': '#FAFAFA',
+        'on-surface': '#111827',
+        'surface-card': '#FFFFFF',
+        'on-surface-variant': '#4B5563',
+        'surface-subtle': '#F3F4F6',
+        'outline': '#6B7280',
+        'outline-variant': '#E5E7EB',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#F0FDF4',
+        'on-success-container': '#14532D',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        '3xl': '64px',
+        'section': '72px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.015em', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 </script>
-</body>
-</html>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- 1. Sticky Navigation Bar -->
+    <header class="sticky top-0 z-30 bg-surface-card border-b border-outline-variant">
+      <div class="max-w-7xl mx-auto px-md md:px-xl py-md flex items-center justify-between gap-md">
+        <!-- Left: Name & Academic/Professional Title -->
+        <a href="#top" class="flex flex-col shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary rounded-sm">
+          <span class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Irfan Ullah</span>
+          <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">B.S. Software Eng. · Medical Imaging &amp; Full-Stack</span>
+        </a>
+
+        <!-- Center: Quick Anchor Links (Desktop) -->
+        <nav aria-label="Primary sections" class="hidden lg:flex items-center gap-md xl:gap-lg">
+          <a href="#education" class="font-label text-label-md text-on-surface-variant hover:text-primary whitespace-nowrap transition-colors duration-state-change ease-state-change" data-design-text-token="label-md">Education</a>
+          <a href="#medical-imaging" class="font-label text-label-md text-on-surface-variant hover:text-primary whitespace-nowrap transition-colors duration-state-change ease-state-change" data-design-text-token="label-md">Medical Imaging</a>
+          <a href="#projects" class="font-label text-label-md text-on-surface-variant hover:text-primary whitespace-nowrap transition-colors duration-state-change ease-state-change" data-design-text-token="label-md">Engineering</a>
+          <a href="#experience" class="font-label text-label-md text-on-surface-variant hover:text-primary whitespace-nowrap transition-colors duration-state-change ease-state-change" data-design-text-token="label-md">Experience</a>
+          <a href="#publications-awards" class="font-label text-label-md text-on-surface-variant hover:text-primary whitespace-nowrap transition-colors duration-state-change ease-state-change" data-design-text-token="label-md">Honors &amp; Research</a>
+          <a href="#skills" class="font-label text-label-md text-on-surface-variant hover:text-primary whitespace-nowrap transition-colors duration-state-change ease-state-change" data-design-text-token="label-md">Skills</a>
+        </nav>
+
+        <!-- Right: Dual Primary CTA Buttons (Desktop) + Mobile Menu Toggle -->
+        <div class="flex items-center gap-sm shrink-0">
+          <div class="hidden md:flex items-center gap-sm">
+            <!-- COMPONENT: button-with-icon -->
+            <a href="Irfan_Ullah_CV_MedicalImaging.pdf" target="_blank" rel="noopener" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-xs px-md py-sm rounded bg-primary text-on-primary font-label text-label-md border border-primary hover:bg-on-primary-container hover:border-on-primary-container whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">download</span>
+              <span data-design-text-token="label-md">Download CV (PDF)</span>
+            </a>
+
+            <!-- COMPONENT: button-secondary -->
+            <a href="https://github.com/send-to-irfan?tab=repositories&q=maia-" target="_blank" rel="noopener" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="hidden xl:inline-flex items-center justify-center gap-xs px-md py-sm rounded bg-surface-card text-on-surface font-label text-label-md border border-outline-variant hover:border-primary hover:text-primary whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">code</span>
+              <span data-design-text-token="label-md">GitHub</span>
+            </a>
+          </div>
+
+          <!-- Mobile Navigation Toggle -->
+          <button id="mobile-menu-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer" onclick="toggleMobileMenu()" class="lg:hidden inline-flex items-center justify-center p-sm rounded bg-surface-card text-on-surface border border-outline-variant hover:border-primary hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors duration-state-change ease-state-change">
+            <span id="mobile-menu-icon" class="material-symbols-outlined text-title-md" aria-hidden="true">menu</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Responsive Mobile Navigation Drawer -->
+      <div id="mobile-nav-drawer" class="hidden lg:hidden border-t border-outline-variant bg-surface-card px-md py-md">
+        <nav aria-label="Mobile navigation" class="flex flex-col gap-sm">
+          <a href="#education" onclick="closeMobileMenu()" class="py-xs font-label text-label-lg text-on-surface hover:text-primary" data-design-text-token="label-lg">Education &amp; Workshops</a>
+          <a href="#medical-imaging" onclick="closeMobileMenu()" class="py-xs font-label text-label-lg text-on-surface hover:text-primary" data-design-text-token="label-lg">Medical Imaging Projects</a>
+          <a href="#projects" onclick="closeMobileMenu()" class="py-xs font-label text-label-lg text-on-surface hover:text-primary" data-design-text-token="label-lg">Engineering Projects</a>
+          <a href="#experience" onclick="closeMobileMenu()" class="py-xs font-label text-label-lg text-on-surface hover:text-primary" data-design-text-token="label-lg">Experience</a>
+          <a href="#publications-awards" onclick="closeMobileMenu()" class="py-xs font-label text-label-lg text-on-surface hover:text-primary" data-design-text-token="label-lg">Honors &amp; Research</a>
+          <a href="#skills" onclick="closeMobileMenu()" class="py-xs font-label text-label-lg text-on-surface hover:text-primary" data-design-text-token="label-lg">Skills Matrix</a>
+          <a href="#activities" onclick="closeMobileMenu()" class="py-xs font-label text-label-lg text-on-surface hover:text-primary" data-design-text-token="label-lg">Activities &amp; Languages</a>
+          <div class="pt-sm mt-xs border-t border-outline-variant flex flex-col sm:flex-row gap-sm md:hidden">
+            <a href="Irfan_Ullah_CV_MedicalImaging.pdf" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-xs px-md py-sm rounded bg-primary text-on-primary font-label text-label-md border border-primary">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">download</span>
+              <span>Download CV (PDF)</span>
+            </a>
+            <a href="https://github.com/send-to-irfan?tab=repositories&q=maia-" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-xs px-md py-sm rounded bg-surface-card text-on-surface font-label text-label-md border border-outline-variant">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">code</span>
+              <span>GitHub</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top" class="flex-1 max-w-6xl w-full mx-auto px-md md:px-xl py-xl md:py-3xl flex flex-col gap-2xl md:gap-3xl">
+
+      <!-- 2. Hero Section (Above the Fold) -->
+      <section aria-labelledby="hero-heading" class="grid grid-cols-1 lg:grid-cols-12 gap-xl items-center pb-2xl border-b border-outline-variant">
+        <!-- 65% Text Column (8 of 12 cols) -->
+        <div class="lg:col-span-8 flex flex-col gap-lg">
+          <div class="flex flex-col gap-sm">
+            <div class="flex flex-wrap items-center gap-sm">
+              <!-- COMPONENT: badge-success -->
+              <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-sm px-md py-xs rounded-full bg-success-container text-on-success-container border border-outline-variant font-label text-label-md">
+                <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+                <span data-design-text-token="label-md">Applying to MAIA (Erasmus Mundus) · Open to M.Sc. Research &amp; Engineering Roles</span>
+              </span>
+            </div>
+
+            <!-- COMPONENT: typography-display -->
+            <h1 id="hero-heading" data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-headline text-display-lg-mobile md:text-display-lg text-on-surface text-balance">
+              Irfan Ullah — B.S. in Software Engineering
+            </h1>
+
+            <p class="font-headline text-headline-md text-primary text-balance" data-design-text-token="headline-md">
+              Medical Image Analysis · Deep Learning · Full-Stack Software Engineering
+            </p>
+          </div>
+
+          <!-- Concise 3-line executive summary -->
+          <!-- COMPONENT: typography-body -->
+          <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant text-pretty max-w-prose">
+            Software Engineering graduate from Sukkur IBA University (CGPA 3.12/4.00, 80.36%) and NTHP Top-10 Merit Scholar with 3+ years of production full-stack experience across MERN, Next.js, and AWS. Now focused on medical image analysis: ten open-source PyTorch projects covering classification, segmentation and disease grading on X-ray, MRI, dermoscopy, ultrasound, fundus and histopathology images, each compared against a baseline on a held-out test split and explained with Grad-CAM. Backed by training in Digital Image Processing, AI/ML/Computer Vision (NTNU), and YOLOv5/OpenCV detection.
+          </p>
+
+          <!-- Quick-scan metadata bar -->
+          <div class="pt-sm flex flex-wrap items-center gap-x-lg gap-y-sm border-t border-outline-variant">
+            <span class="inline-flex items-center gap-xs font-mono text-mono-md text-on-surface-variant" data-design-text-token="mono-md">
+              <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">location_on</span>
+              Lahore, Pakistan
+            </span>
+            <a href="mailto:irfanullah.bses19@gmail.com" class="inline-flex items-center gap-xs font-mono text-mono-md text-on-surface hover:text-primary transition-colors duration-state-change ease-state-change" data-design-text-token="mono-md">
+              <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">mail</span>
+              irfanullah.bses19@gmail.com
+            </a>
+            <span class="inline-flex items-center gap-xs font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">
+              <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">call</span>
+              (+92) 3168857763
+            </span>
+            <a href="https://github.com/send-to-irfan" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-xs font-label text-label-md text-on-surface hover:text-primary transition-colors duration-state-change ease-state-change" data-design-text-token="label-md">
+              <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">code</span>
+              GitHub
+            </a>
+            <a href="https://www.linkedin.com/in/irfanullah07/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-xs font-label text-label-md text-on-surface hover:text-primary transition-colors duration-state-change ease-state-change" data-design-text-token="label-md">
+              <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">work</span>
+              LinkedIn
+            </a>
+          </div>
+        </div>
+
+        <!-- 35% Portrait Column (4 of 12 cols) -->
+        <div class="lg:col-span-4 flex justify-start lg:justify-end">
+          <figure class="w-full max-w-xs bg-surface-card border border-outline-variant rounded-lg p-sm">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBzOThcbzJv3Fu70IE2xz_mLu-FLgBSc56EwYgH1g7pzdNg55YL7CW5z9oWjNbjVrXQx-Dq6JXUKjEFKIdYFNRORRXUuWTww8nusFB3Ff4Cqp8QWFyix_2_NVGsRX115ymFHZXdh-geG7pjYlNwuXf5PSZ_YJed3m0a3R6cU5E8F9S36KGrNpogO4lw8DZsOzoUkTcuAPjlJfmqz4XlPPqhN5Tnz-fhTmeBnoQyMhiAaArIJ5G9fU5A5w" alt="Portrait of Irfan Ullah" onerror="this.onerror=null;this.src=&quot;data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'%3E%3Crect width='400' height='400' fill='%23EFF6FF'/%3E%3Ctext x='50%25' y='54%25' text-anchor='middle' dominant-baseline='middle' font-family='Arial' font-size='150' font-weight='700' fill='%231D4ED8'%3EIU%3C/text%3E%3C/svg%3E&quot;" class="w-full aspect-square object-cover rounded-md">
+            <figcaption class="pt-sm px-xs flex items-center justify-between font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">
+              <span>B.S. SOFTWARE ENG.</span>
+              <span>SUKKUR IBA</span>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- 3. Education, Research & Specialized Workshops (Admissions-Focused) -->
+      <section id="education" aria-labelledby="education-heading" class="flex flex-col gap-lg">
+        <div class="flex flex-wrap items-baseline justify-between gap-sm border-b border-outline-variant pb-sm">
+          <h2 id="education-heading" class="font-headline text-headline-md md:text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">
+            Education &amp; Academic Training
+          </h2>
+          <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">ADMISSIONS &amp; COURSEWORK RECORD</span>
+        </div>
+
+        <div class="grid grid-cols-1 gap-lg">
+          <!-- Primary University Credential Card -->
+          <!-- COMPONENT: card-outlined -->
+          <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="bg-surface-card border border-outline-variant rounded-md p-lg flex flex-col gap-lg">
+            <header class="flex flex-wrap items-start justify-between gap-md">
+              <div class="flex flex-col gap-xs">
+                <h3 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">
+                  Sukkur IBA University — Sukkur, Pakistan
+                </h3>
+                <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">
+                  Bachelor of Science in Software Engineering
+                </p>
+              </div>
+              <div class="flex flex-wrap items-center gap-sm">
+                <span class="font-mono text-mono-sm text-on-primary-container bg-primary-container px-sm py-xs rounded-sm tabular-nums" data-design-text-token="mono-sm">
+                  Feb 2019 – May 2023
+                </span>
+                <span class="font-mono text-mono-sm text-on-surface bg-surface-subtle border border-outline-variant px-sm py-xs rounded-sm tabular-nums" data-design-text-token="mono-sm">
+                  CGPA: 3.12 / 4.00 · 80.36%
+                </span>
+              </div>
+            </header>
+
+            <!-- Relevant Coursework Tags -->
+            <div class="flex flex-col gap-sm">
+              <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Core Software Engineering, Mathematics &amp; AI Coursework</span>
+              <div class="flex flex-wrap gap-sm">
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">Software Design &amp; Architecture</span>
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">Enterprise App Development</span>
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">Web Engineering</span>
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">Artificial Intelligence</span>
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">Data Mining</span>
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">Data Structures &amp; OOP</span>
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">Database Systems</span>
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">Operating Systems</span>
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">Cyber-Security &amp; Networks</span>
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">Linear Algebra &amp; Calculus</span>
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">Probability &amp; Statistics</span>
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">Research Methodology</span>
+              </div>
+            </div>
+
+            <!-- Expandable Thesis & Research Highlight Box -->
+            <details open class="bg-surface border border-outline-variant rounded-md p-md">
+              <summary class="cursor-pointer list-none flex flex-wrap items-center justify-between gap-sm font-title text-title-md text-on-surface">
+                <span class="inline-flex items-center gap-sm">
+                  <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">science</span>
+                  <span data-design-text-token="title-md">Undergraduate Thesis &amp; Systematic Literature Review (SLR)</span>
+                </span>
+                <span class="inline-flex items-center gap-xs font-mono text-mono-sm text-primary" data-design-text-token="mono-sm">
+                  <span>Academic Research</span>
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">expand_more</span>
+                </span>
+              </summary>
+
+              <div class="pt-md mt-md border-t border-outline-variant grid grid-cols-1 md:grid-cols-2 gap-lg">
+                <div class="flex flex-col gap-xs">
+                  <span class="font-mono text-mono-sm text-primary" data-design-text-token="mono-sm">B.S. THESIS CAPSTONE</span>
+                  <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Web Application For Sports Management</p>
+                  <p class="font-body text-body-sm text-on-surface-variant text-pretty" data-design-text-token="body-sm">
+                    Architected an end-to-end web platform for scheduling, team roster administration, tournament tracking, and role-based athletic event management.
+                  </p>
+                </div>
+                <div class="flex flex-col gap-xs">
+                  <span class="font-mono text-mono-sm text-primary" data-design-text-token="mono-sm">SYSTEMATIC LITERATURE REVIEW (SLR)</span>
+                  <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Virtual Try-On Clothing Technology</p>
+                  <p class="font-body text-body-sm text-on-surface-variant text-pretty" data-design-text-token="body-sm">
+                    Conducted an SLR paper on obstacles, features, and sales experience of Virtual Try-On clothing technology using LaTeX, Overleaf, EndNote, SPSS, and ATLAS.ti.
+                  </p>
+                </div>
+              </div>
+            </details>
+          </article>
+
+          <!-- Specialized Technical Workshops & Hackathons -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-lg">
+            <article class="bg-surface-card border border-outline-variant rounded-md p-md flex items-start justify-between gap-md">
+              <div class="flex flex-col gap-xs">
+                <span class="font-mono text-mono-sm text-primary" data-design-text-token="mono-sm">IMAGE PROCESSING</span>
+                <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Workshop on Digital Image Processing</h3>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Sukkur IBA University · Spatial filtering, edge detection &amp; enhancement</p>
+              </div>
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0" data-design-text-token="mono-sm">Apr 2022</span>
+            </article>
+
+            <article class="bg-surface-card border border-outline-variant rounded-md p-md flex items-start justify-between gap-md">
+              <div class="flex flex-col gap-xs">
+                <span class="font-mono text-mono-sm text-primary" data-design-text-token="mono-sm">COMPUTER VISION &amp; AI</span>
+                <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Workshop on AI, Machine Learning &amp; Computer Vision</h3>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">NTNU Norway &amp; Sukkur IBA University</p>
+              </div>
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0" data-design-text-token="mono-sm">Sep 2022</span>
+            </article>
+
+            <article class="bg-surface-card border border-outline-variant rounded-md p-md flex items-start justify-between gap-md">
+              <div class="flex flex-col gap-xs">
+                <span class="font-mono text-mono-sm text-primary" data-design-text-token="mono-sm">CYBERSECURITY</span>
+                <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Workshop on Cyber Security Awareness</h3>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Sukkur IBA University · Sukkur, Pakistan</p>
+              </div>
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0" data-design-text-token="mono-sm">Dec 2022</span>
+            </article>
+
+            <article class="bg-surface-card border border-outline-variant rounded-md p-md flex items-start justify-between gap-md">
+              <div class="flex flex-col gap-xs">
+                <span class="font-mono text-mono-sm text-primary" data-design-text-token="mono-sm">HACKATHON</span>
+                <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">3-Days Digital Pakistan Cybersecurity Hackathon</h3>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">DigiSkills · Remote</p>
+              </div>
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0" data-design-text-token="mono-sm">Sep 2022</span>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3b. Medical Imaging & Deep Learning Projects (generated by tools/build_portfolio.py) -->
+      <section id="medical-imaging" aria-labelledby="mi-heading" class="flex flex-col gap-lg">
+        <div class="flex flex-wrap items-baseline justify-between gap-sm border-b border-outline-variant pb-sm">
+          <h2 id="mi-heading" class="font-headline text-headline-md md:text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">
+            Medical Imaging &amp; Deep Learning Projects
+          </h2>
+          <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">10 OPEN-SOURCE REPOSITORIES</span>
+        </div>
+        <p class="font-body text-body-md text-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-md">
+          Each project is its own GitHub repository: a config-driven PyTorch pipeline with a leakage-aware held-out test split, a plain ResNet50 baseline trained on the identical split, and explainability (Grad-CAM for classifiers). Trained on free Colab/Kaggle GPUs using public Kaggle datasets.
+        </p>
+        <!-- MI-PROJECTS:START -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-lg items-stretch">
+          <article class="h-full bg-surface-card border border-outline-variant rounded-md p-lg flex flex-col justify-between gap-md hover:border-primary transition-colors duration-state-change ease-state-change">
+            <div class="flex flex-col gap-sm">
+              <header class="flex items-start justify-between gap-md">
+                <h3 class="font-headline text-title-md text-on-surface">Skin Cancer Detection (Benign vs Malignant)</h3>
+                <span class="inline-flex items-center px-sm py-xs rounded-sm bg-primary-container text-on-primary-container font-mono text-mono-sm shrink-0">Dermoscopy</span>
+              </header>
+              <p class="font-body text-body-sm text-on-surface-variant text-pretty">Binary lesion classification on ISIC dermoscopy images.</p>
+              <p class="font-mono text-mono-sm text-on-surface-variant">Code published on GitHub · results to be published after GPU training</p>
+              
+            </div>
+            <footer class="pt-sm border-t border-outline-variant flex flex-wrap items-center gap-lg">
+              <a href="https://github.com/send-to-irfan/maia-skin-cancer" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-xs font-label text-label-md text-primary hover:underline">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">code</span>Source code</a>
+              <a href="https://www.kaggle.com/datasets/fanconic/skin-cancer-malignant-vs-benign" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-xs font-label text-label-md text-on-surface hover:text-primary">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">database</span>Dataset</a>
+            </footer>
+          </article>
+          <article class="h-full bg-surface-card border border-outline-variant rounded-md p-lg flex flex-col justify-between gap-md hover:border-primary transition-colors duration-state-change ease-state-change">
+            <div class="flex flex-col gap-sm">
+              <header class="flex items-start justify-between gap-md">
+                <h3 class="font-headline text-title-md text-on-surface">Pneumonia Detection from Chest X-rays</h3>
+                <span class="inline-flex items-center px-sm py-xs rounded-sm bg-primary-container text-on-primary-container font-mono text-mono-sm shrink-0">Chest X-ray</span>
+              </header>
+              <p class="font-body text-body-sm text-on-surface-variant text-pretty">Pneumonia vs normal on paediatric chest radiographs, with a proper re-split (the official val set has only 16 images).</p>
+              <p class="font-mono text-mono-sm text-on-surface-variant">Code published on GitHub · results to be published after GPU training</p>
+              
+            </div>
+            <footer class="pt-sm border-t border-outline-variant flex flex-wrap items-center gap-lg">
+              <a href="https://github.com/send-to-irfan/maia-pneumonia-xray" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-xs font-label text-label-md text-primary hover:underline">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">code</span>Source code</a>
+              <a href="https://www.kaggle.com/datasets/paultimothymooney/chest-xray-pneumonia" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-xs font-label text-label-md text-on-surface hover:text-primary">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">database</span>Dataset</a>
+            </footer>
+          </article>
+          <article class="h-full bg-surface-card border border-outline-variant rounded-md p-lg flex flex-col justify-between gap-md hover:border-primary transition-colors duration-state-change ease-state-change">
+            <div class="flex flex-col gap-sm">
+              <header class="flex items-start justify-between gap-md">
+                <h3 class="font-headline text-title-md text-on-surface">Brain Tumour MRI Classification (4 classes)</h3>
+                <span class="inline-flex items-center px-sm py-xs rounded-sm bg-primary-container text-on-primary-container font-mono text-mono-sm shrink-0">MRI</span>
+              </header>
+              <p class="font-body text-body-sm text-on-surface-variant text-pretty">Glioma / meningioma / pituitary / no tumour.</p>
+              <p class="font-mono text-mono-sm text-on-surface-variant">Code published on GitHub · results to be published after GPU training</p>
+              
+            </div>
+            <footer class="pt-sm border-t border-outline-variant flex flex-wrap items-center gap-lg">
+              <a href="https://github.com/send-to-irfan/maia-brain-tumor-mri" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-xs font-label text-label-md text-primary hover:underline">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">code</span>Source code</a>
+              <a href="https://www.kaggle.com/datasets/masoudnickparvar/brain-tumor-mri-dataset" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-xs font-label text-label-md text-on-surface hover:text-primary">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">database</span>Dataset</a>
+            </footer>
+          </article>
+          <article class="h-full bg-surface-card border border-outline-variant rounded-md p-lg flex flex-col justify-between gap-md hover:border-primary transition-colors duration-state-change ease-state-change">
+            <div class="flex flex-col gap-sm">
+              <header class="flex items-start justify-between gap-md">
+                <h3 class="font-headline text-title-md text-on-surface">COVID-19 Radiography (4-class chest X-ray)</h3>
+                <span class="inline-flex items-center px-sm py-xs rounded-sm bg-primary-container text-on-primary-container font-mono text-mono-sm shrink-0">Chest X-ray</span>
+              </header>
+              <p class="font-body text-body-sm text-on-surface-variant text-pretty">COVID, lung opacity, viral pneumonia, normal. Heavily imbalanced.</p>
+              <p class="font-mono text-mono-sm text-on-surface-variant">Code published on GitHub · results to be published after GPU training</p>
+              
+            </div>
+            <footer class="pt-sm border-t border-outline-variant flex flex-wrap items-center gap-lg">
+              <a href="https://github.com/send-to-irfan/maia-covid-radiography" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-xs font-label text-label-md text-primary hover:underline">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">code</span>Source code</a>
+              <a href="https://www.kaggle.com/datasets/tawsifurrahman/covid19-radiography-database" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-xs font-label text-label-md text-on-surface hover:text-primary">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">database</span>Dataset</a>
+            </footer>
+          </article>
+          <article class="h-full bg-surface-card border border-outline-variant rounded-md p-lg flex flex-col justify-between gap-md hover:border-primary transition-colors duration-state-change ease-state-change">
+            <div class="flex flex-col gap-sm">
+              <header class="flex items-start justify-between gap-md">
+                <h3 class="font-headline text-title-md text-on-surface">Malaria Parasite Detection in Blood Smears</h3>
+                <span class="inline-flex items-center px-sm py-xs rounded-sm bg-primary-container text-on-primary-container font-mono text-mono-sm shrink-0">Microscopy</span>
+              </header>
+              <p class="font-body text-body-sm text-on-surface-variant text-pretty">Parasitized vs uninfected single-cell images (about 27.5k).</p>
+              <p class="font-mono text-mono-sm text-on-surface-variant">Code published on GitHub · results to be published after GPU training</p>
+              
+            </div>
+            <footer class="pt-sm border-t border-outline-variant flex flex-wrap items-center gap-lg">
+              <a href="https://github.com/send-to-irfan/maia-malaria-cells" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-xs font-label text-label-md text-primary hover:underline">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">code</span>Source code</a>
+              <a href="https://www.kaggle.com/datasets/iarunava/cell-images-for-detecting-malaria" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-xs font-label text-label-md text-on-surface hover:text-primary">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">database</span>Dataset</a>
+            </footer>
+          </article>
+          <article class="h-full bg-surface-card border border-outline-variant rounded-md p-lg flex flex-col justify-between gap-md hover:border-primary transition-colors duration-state-change ease-state-change">
+            <div class="flex flex-col gap-sm">
+              <header class="flex items-start justify-between gap-md">
+                <h3 class="font-headline text-title-md text-on-surface">Breast Ultrasound Lesion Classification</h3>
+                <span class="inline-flex items-center px-sm py-xs rounded-sm bg-primary-container text-on-primary-container font-mono text-mono-sm shrink-0">Ultrasound</span>
+              </header>
+              <p class="font-body text-body-sm text-on-surface-variant text-pretty">Benign / malignant / normal on BUSI (780 images, small and noisy).</p>
+              <p class="font-mono text-mono-sm text-on-surface-variant">Code published on GitHub · results to be published after GPU training</p>
+              
+            </div>
+            <footer class="pt-sm border-t border-outline-variant flex flex-wrap items-center gap-lg">
+              <a href="https://github.com/send-to-irfan/maia-breast-ultrasound" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-xs font-label text-label-md text-primary hover:underline">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">code</span>Source code</a>
+              <a href="https://www.kaggle.com/datasets/aryashah2k/breast-ultrasound-images-dataset" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-xs font-label text-label-md text-on-surface hover:text-primary">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">database</span>Dataset</a>
+            </footer>
+          </article>
+          <article class="h-full bg-surface-card border border-outline-variant rounded-md p-lg flex flex-col justify-between gap-md hover:border-primary transition-colors duration-state-change ease-state-change">
+            <div class="flex flex-col gap-sm">
+              <header class="flex items-start justify-between gap-md">
+                <h3 class="font-headline text-title-md text-on-surface">Lung and Colon Cancer Histopathology (LC25000)</h3>
+                <span class="inline-flex items-center px-sm py-xs rounded-sm bg-primary-container text-on-primary-container font-mono text-mono-sm shrink-0">Histopathology</span>
+              </header>
+              <p class="font-body text-body-sm text-on-surface-variant text-pretty">5-class tissue classification (lung/colon adenocarcinoma, benign, squamous).</p>
+              <p class="font-mono text-mono-sm text-on-surface-variant">Code published on GitHub · results to be published after GPU training</p>
+              
+            </div>
+            <footer class="pt-sm border-t border-outline-variant flex flex-wrap items-center gap-lg">
+              <a href="https://github.com/send-to-irfan/maia-lung-colon-histopathology" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-xs font-label text-label-md text-primary hover:underline">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">code</span>Source code</a>
+              <a href="https://www.kaggle.com/datasets/andrewmvd/lung-and-colon-cancer-histopathological-images" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-xs font-label text-label-md text-on-surface hover:text-primary">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">database</span>Dataset</a>
+            </footer>
+          </article>
+          <article class="h-full bg-surface-card border border-outline-variant rounded-md p-lg flex flex-col justify-between gap-md hover:border-primary transition-colors duration-state-change ease-state-change">
+            <div class="flex flex-col gap-sm">
+              <header class="flex items-start justify-between gap-md">
+                <h3 class="font-headline text-title-md text-on-surface">Alzheimer&#x27;s Disease Staging from MRI</h3>
+                <span class="inline-flex items-center px-sm py-xs rounded-sm bg-primary-container text-on-primary-container font-mono text-mono-sm shrink-0">MRI</span>
+              </header>
+              <p class="font-body text-body-sm text-on-surface-variant text-pretty">Non / very mild / mild / moderate demented slices. Imbalanced in the original data.</p>
+              <p class="font-mono text-mono-sm text-on-surface-variant">Code published on GitHub · results to be published after GPU training</p>
+              
+            </div>
+            <footer class="pt-sm border-t border-outline-variant flex flex-wrap items-center gap-lg">
+              <a href="https://github.com/send-to-irfan/maia-alzheimer-mri" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-xs font-label text-label-md text-primary hover:underline">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">code</span>Source code</a>
+              <a href="https://www.kaggle.com/datasets/uraninjo/augmented-alzheimer-mri-dataset" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-xs font-label text-label-md text-on-surface hover:text-primary">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">database</span>Dataset</a>
+            </footer>
+          </article>
+          <article class="h-full bg-surface-card border border-outline-variant rounded-md p-lg flex flex-col justify-between gap-md hover:border-primary transition-colors duration-state-change ease-state-change">
+            <div class="flex flex-col gap-sm">
+              <header class="flex items-start justify-between gap-md">
+                <h3 class="font-headline text-title-md text-on-surface">Brain MRI Lesion Segmentation (LGG, U-Net)</h3>
+                <span class="inline-flex items-center px-sm py-xs rounded-sm bg-primary-container text-on-primary-container font-mono text-mono-sm shrink-0">MRI (segmentation)</span>
+              </header>
+              <p class="font-body text-body-sm text-on-surface-variant text-pretty">FLAIR abnormality segmentation on 110 patients, split by patient to avoid leakage.</p>
+              <p class="font-mono text-mono-sm text-on-surface-variant">Code published on GitHub · results to be published after GPU training</p>
+              
+            </div>
+            <footer class="pt-sm border-t border-outline-variant flex flex-wrap items-center gap-lg">
+              <a href="https://github.com/send-to-irfan/maia-lgg-mri-segmentation" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-xs font-label text-label-md text-primary hover:underline">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">code</span>Source code</a>
+              <a href="https://www.kaggle.com/datasets/mateuszbuda/lgg-mri-segmentation" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-xs font-label text-label-md text-on-surface hover:text-primary">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">database</span>Dataset</a>
+            </footer>
+          </article>
+          <article class="h-full bg-surface-card border border-outline-variant rounded-md p-lg flex flex-col justify-between gap-md hover:border-primary transition-colors duration-state-change ease-state-change">
+            <div class="flex flex-col gap-sm">
+              <header class="flex items-start justify-between gap-md">
+                <h3 class="font-headline text-title-md text-on-surface">Diabetic Retinopathy Grading (APTOS 2019, QWK)</h3>
+                <span class="inline-flex items-center px-sm py-xs rounded-sm bg-primary-container text-on-primary-container font-mono text-mono-sm shrink-0">Retinal fundus</span>
+              </header>
+              <p class="font-body text-body-sm text-on-surface-variant text-pretty">5-grade DR severity as ordinal regression scored by quadratic weighted kappa. A real Kaggle competition with a public leaderboard.</p>
+              <p class="font-mono text-mono-sm text-on-surface-variant">Code published on GitHub · results to be published after GPU training</p>
+              
+            </div>
+            <footer class="pt-sm border-t border-outline-variant flex flex-wrap items-center gap-lg">
+              <a href="https://github.com/send-to-irfan/maia-aptos-diabetic-retinopathy" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-xs font-label text-label-md text-primary hover:underline">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">code</span>Source code</a>
+              <a href="https://www.kaggle.com/competitions/aptos2019-blindness-detection" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-xs font-label text-label-md text-on-surface hover:text-primary">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">database</span>Dataset</a>
+            </footer>
+          </article>
+        </div>
+        <!-- MI-PROJECTS:END -->
+      </section>
+
+      <!-- 4. Featured Engineering, 3D & Image Processing Projects -->
+      <section id="projects" aria-labelledby="projects-heading" class="flex flex-col gap-lg">
+        <div class="flex flex-wrap items-baseline justify-between gap-sm border-b border-outline-variant pb-sm">
+          <h2 id="projects-heading" class="font-headline text-headline-md md:text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">
+            Featured Engineering &amp; Vision Projects
+          </h2>
+          <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">PRODUCTION SYSTEMS, 3D WEB &amp; CV</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-lg items-stretch">
+          <!-- Project 1: Object Detection & Image Processing -->
+          <!-- COMPONENT: card-action -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full bg-surface-card border border-outline-variant rounded-md p-lg flex flex-col justify-between gap-lg hover:border-primary transition-colors duration-state-change ease-state-change">
+            <div class="flex flex-col gap-md">
+              <header class="flex items-start justify-between gap-md">
+                <h3 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">
+                  Object Detection &amp; Recognition Pipeline
+                </h3>
+                <!-- COMPONENT: badge-status -->
+                <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center px-sm py-xs rounded-sm bg-primary-container text-on-primary-container font-mono text-mono-sm shrink-0">
+                  <span data-design-text-token="mono-sm">Image Processing</span>
+                </span>
+              </header>
+
+              <ul class="flex flex-col gap-sm text-body-md text-on-surface-variant list-disc pl-md">
+                <li class="text-pretty" data-design-text-token="body-md">
+                  Implemented YOLOv5 and OpenCV for real-time multi-class object detection, localization, and recognition via live webcam streams.
+                </li>
+                <li class="text-pretty" data-design-text-token="body-md">
+                  Applied digital image processing pipelines including frame normalization, color-space conversion, spatial filtering, and bounding-box feature extraction.
+                </li>
+              </ul>
+
+              <div class="flex flex-wrap gap-sm">
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">YOLOv5</span>
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">OpenCV</span>
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">Computer Vision</span>
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">Image Preprocessing</span>
+              </div>
+            </div>
+
+            <footer class="pt-md border-t border-outline-variant flex flex-wrap items-center gap-lg">
+              <a href="#medical-imaging" class="inline-flex items-center gap-xs font-label text-label-md text-primary hover:underline" data-design-text-token="label-md">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">biotech</span>
+                See the medical imaging projects
+              </a>
+            </footer>
+          </article>
+
+          <!-- Project 2: SirahMaps -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full bg-surface-card border border-outline-variant rounded-md p-lg flex flex-col justify-between gap-lg hover:border-primary transition-colors duration-state-change ease-state-change">
+            <div class="flex flex-col gap-md">
+              <header class="flex items-start justify-between gap-md">
+                <h3 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">
+                  SirahMaps: Multilingual Educational SaaS
+                </h3>
+                <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center px-sm py-xs rounded-sm bg-primary-container text-on-primary-container font-mono text-mono-sm shrink-0">
+                  <span data-design-text-token="mono-sm">Full-Stack SaaS</span>
+                </span>
+              </header>
+
+              <ul class="flex flex-col gap-sm text-body-md text-on-surface-variant list-disc pl-md">
+                <li class="text-pretty" data-design-text-token="body-md">
+                  Engineered secure OAuth authentication, subscription billing, payment webhooks, and automated verification on a multilingual MERN architecture.
+                </li>
+                <li class="text-pretty" data-design-text-token="body-md">
+                  Built scalable REST APIs, administrative analytics dashboards, and educational game integrations deployed on AWS Elastic Beanstalk.
+                </li>
+              </ul>
+
+              <div class="flex flex-wrap gap-sm">
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">React</span>
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">Node.js</span>
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">MongoDB</span>
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">AWS Beanstalk</span>
+              </div>
+            </div>
+
+            <footer class="pt-md border-t border-outline-variant flex flex-wrap items-center gap-lg">
+              <a href="#sirahmaps" class="inline-flex items-center gap-xs font-label text-label-md text-primary hover:underline" data-design-text-token="label-md">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">open_in_new</span>
+                Platform Overview
+              </a>
+            </footer>
+          </article>
+
+          <!-- Project 3: Pods.Social & Explore.Pods.Social -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full bg-surface-card border border-outline-variant rounded-md p-lg flex flex-col justify-between gap-lg hover:border-primary transition-colors duration-state-change ease-state-change">
+            <div class="flex flex-col gap-md">
+              <header class="flex items-start justify-between gap-md">
+                <h3 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">
+                  Pods.Social &amp; Explore.Pods.Social
+                </h3>
+                <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center px-sm py-xs rounded-sm bg-primary-container text-on-primary-container font-mono text-mono-sm shrink-0">
+                  <span data-design-text-token="mono-sm">3D Web Platform</span>
+                </span>
+              </header>
+
+              <ul class="flex flex-col gap-sm text-body-md text-on-surface-variant list-disc pl-md">
+                <li class="text-pretty tabular-nums" data-design-text-token="body-md">
+                  Built a fully functional 3D social media application and responsive API-driven landing platform with smooth cross-device rendering.
+                </li>
+                <li class="text-pretty tabular-nums" data-design-text-token="body-md">
+                  Raised project performance from 37% to 83% through frontend optimization.
+                </li>
+              </ul>
+
+              <div class="flex flex-wrap gap-sm">
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">React</span>
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">Next.js</span>
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">Tailwind CSS</span>
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">REST APIs</span>
+              </div>
+            </div>
+
+            <footer class="pt-md border-t border-outline-variant flex flex-wrap items-center gap-lg">
+              <a href="#pods-social" class="inline-flex items-center gap-xs font-label text-label-md text-primary hover:underline" data-design-text-token="label-md">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">open_in_new</span>
+                Case Study
+              </a>
+            </footer>
+          </article>
+
+          <!-- Project 4: Zeniva 3D & Haryali Offline Map -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full bg-surface-card border border-outline-variant rounded-md p-lg flex flex-col justify-between gap-lg hover:border-primary transition-colors duration-state-change ease-state-change">
+            <div class="flex flex-col gap-md">
+              <header class="flex items-start justify-between gap-md">
+                <h3 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">
+                  Zeniva 3D AI Plugin &amp; Haryali Offline Map
+                </h3>
+                <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center px-sm py-xs rounded-sm bg-primary-container text-on-primary-container font-mono text-mono-sm shrink-0">
+                  <span data-design-text-token="mono-sm">AI &amp; Geospatial</span>
+                </span>
+              </header>
+
+              <ul class="flex flex-col gap-sm text-body-md text-on-surface-variant list-disc pl-md">
+                <li class="text-pretty" data-design-text-token="body-md">
+                  Enhanced Zeniva 3D, an AI-powered Shopify plugin, by refining UI/UX workflows, resolving rendering bottlenecks, and upgrading store analytics.
+                </li>
+                <li class="text-pretty" data-design-text-token="body-md">
+                  Engineered an interactive offline-first spatial map for the Haryali Event in Lahore ensuring zero-connectivity venue navigation.
+                </li>
+              </ul>
+
+              <div class="flex flex-wrap gap-sm">
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">JavaScript</span>
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">Redux / Zustand</span>
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">Shopify AI</span>
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">Offline Maps</span>
+              </div>
+            </div>
+
+            <footer class="pt-md border-t border-outline-variant flex flex-wrap items-center gap-lg">
+              <a href="https://github.com/send-to-irfan" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-xs font-label text-label-md text-on-surface hover:text-primary" data-design-text-token="label-md">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">code</span>
+                GitHub Profile
+              </a>
+            </footer>
+          </article>
+        </div>
+      </section>
+
+      <!-- 5. Professional Experience -->
+      <section id="experience" aria-labelledby="experience-heading" class="flex flex-col gap-lg">
+        <div class="flex flex-wrap items-baseline justify-between gap-sm border-b border-outline-variant pb-sm">
+          <h2 id="experience-heading" class="font-headline text-headline-md md:text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">
+            Professional Experience
+          </h2>
+          <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">PRODUCTION ENGINEERING TRACK</span>
+        </div>
+
+        <div class="flex flex-col gap-lg">
+          <!-- Experience 1: RenderLounge -->
+          <article class="bg-surface-card border border-outline-variant rounded-md p-lg flex flex-col gap-md">
+            <header class="flex flex-wrap items-center justify-between gap-sm">
+              <div class="flex flex-col gap-xs">
+                <h3 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">
+                  Full Stack Software Engineer
+                </h3>
+                <p class="font-title text-title-md text-primary" data-design-text-token="title-md">
+                  RenderLounge · Lahore, Pakistan
+                </p>
+              </div>
+              <span class="font-mono text-mono-sm text-on-primary-container bg-primary-container px-sm py-xs rounded-sm tabular-nums" data-design-text-token="mono-sm">
+                Jan 2026 – Current
+              </span>
+            </header>
+            <ul class="flex flex-col gap-sm text-body-md text-on-surface-variant list-disc pl-md">
+              <li class="text-pretty" data-design-text-token="body-md">
+                Develop and maintain SirahMaps, a multilingual educational SaaS platform built with React, Node.js, Express.js, and MongoDB.
+              </li>
+              <li class="text-pretty" data-design-text-token="body-md">
+                Implement secure authentication, OAuth, subscription billing, payment webhooks, automated verification, and scalable REST APIs with analytics dashboards.
+              </li>
+              <li class="text-pretty" data-design-text-token="body-md">
+                Manage AWS Elastic Beanstalk deployments and production infrastructure while collaborating across teams on educational game integrations.
+              </li>
+            </ul>
+          </article>
+
+          <!-- Experience 2: Exarta Labs -->
+          <article class="bg-surface-card border border-outline-variant rounded-md p-lg flex flex-col gap-md">
+            <header class="flex flex-wrap items-center justify-between gap-sm">
+              <div class="flex flex-col gap-xs">
+                <h3 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">
+                  Associate Software Engineer
+                </h3>
+                <p class="font-title text-title-md text-primary" data-design-text-token="title-md">
+                  Exarta Labs (Pvt) Ltd · Lahore, Pakistan
+                </p>
+              </div>
+              <span class="font-mono text-mono-sm text-on-surface-variant bg-surface-subtle border border-outline-variant px-sm py-xs rounded-sm tabular-nums" data-design-text-token="mono-sm">
+                Jan 2024 – Dec 2025
+              </span>
+            </header>
+            <ul class="flex flex-col gap-sm text-body-md text-on-surface-variant list-disc pl-md">
+              <li class="text-pretty tabular-nums" data-design-text-token="body-md">
+                Developed the 3D social media app Pods.Social, Explore.Pods.Social, and an interactive offline map for the Haryali Event in Lahore.
+              </li>
+              <li class="text-pretty tabular-nums" data-design-text-token="body-md">
+                Elevated project performance from 37% to 83% through frontend optimization and enhanced the Zeniva 3D AI-powered Shopify plugin.
+              </li>
+              <li class="text-pretty" data-design-text-token="body-md">
+                Awarded the Excellence Award for Efficiency Through Creativity (2025) and Q4 Best Performance Certificate (2024).
+              </li>
+            </ul>
+          </article>
+
+          <!-- Experience 3: Veripak -->
+          <article class="bg-surface-card border border-outline-variant rounded-md p-lg flex flex-col gap-md">
+            <header class="flex flex-wrap items-center justify-between gap-sm">
+              <div class="flex flex-col gap-xs">
+                <h3 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">
+                  Full Stack Developer
+                </h3>
+                <p class="font-title text-title-md text-primary" data-design-text-token="title-md">
+                  Veripak · Lahore, Pakistan
+                </p>
+              </div>
+              <span class="font-mono text-mono-sm text-on-surface-variant bg-surface-subtle border border-outline-variant px-sm py-xs rounded-sm tabular-nums" data-design-text-token="mono-sm">
+                Jan 2023 – Aug 2024
+              </span>
+            </header>
+            <ul class="flex flex-col gap-sm text-body-md text-on-surface-variant list-disc pl-md">
+              <li class="text-pretty" data-design-text-token="body-md">
+                Built the core MERN stack product listing verified Pakistani brands with ratings, locations, and contact details backed by MySQL.
+              </li>
+              <li class="text-pretty" data-design-text-token="body-md">
+                Implemented authentication, REST API integrations, and scalable backend endpoints for directory search and brand verification.
+              </li>
+              <li class="text-pretty tabular-nums" data-design-text-token="body-md">
+                Improved UI design, responsiveness, and user engagement, achieving a 45% boost in overall website performance.
+              </li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- 6. Honors, Conferences, Certifications & Technical Skills Matrix -->
+      <section id="publications-awards" aria-labelledby="honors-skills-heading" class="grid grid-cols-1 lg:grid-cols-12 gap-xl">
+        <!-- Left Column: Awards, Scholarships, Conferences & Certifications -->
+        <div class="lg:col-span-5 flex flex-col gap-lg">
+          <div class="border-b border-outline-variant pb-sm">
+            <h2 id="honors-skills-heading" class="font-headline text-headline-md md:text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">
+              Honors &amp; Certifications
+            </h2>
+          </div>
+
+          <div class="bg-surface-card border border-outline-variant rounded-md p-lg flex flex-col gap-md">
+            <div class="flex items-start justify-between gap-md pb-md border-b border-outline-variant">
+              <div class="flex flex-col gap-xs">
+                <h3 class="font-title text-title-md text-on-surface text-balance" data-design-text-token="title-md">
+                  National Talent Hunt Program (NTHP) Scholarship
+                </h3>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+                  OGDCL · Top 10 among 10,000+ applicants (Fully-funded)
+                </p>
+              </div>
+              <span class="font-mono text-mono-sm text-primary tabular-nums shrink-0" data-design-text-token="mono-sm">2019 – 2023</span>
+            </div>
+
+            <div class="flex items-start justify-between gap-md pb-md border-b border-outline-variant">
+              <div class="flex flex-col gap-xs">
+                <h3 class="font-title text-title-md text-on-surface text-balance" data-design-text-token="title-md">
+                  Erasmus+ Semester Exchange Selection
+                </h3>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+                  Sapienza University of Rome, Italy (Deferred due to COVID-19)
+                </p>
+              </div>
+              <span class="font-mono text-mono-sm text-primary tabular-nums shrink-0" data-design-text-token="mono-sm">Selected</span>
+            </div>
+
+            <div class="flex items-start justify-between gap-md pb-md border-b border-outline-variant">
+              <div class="flex flex-col gap-xs">
+                <h3 class="font-title text-title-md text-on-surface text-balance" data-design-text-token="title-md">
+                  Excellence Award &amp; Q4 Best Performance
+                </h3>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+                  Exarta Labs · Efficiency Through Creativity &amp; Web Optimization
+                </p>
+              </div>
+              <span class="font-mono text-mono-sm text-primary tabular-nums shrink-0" data-design-text-token="mono-sm">2024 – 2025</span>
+            </div>
+
+            <div class="flex items-start justify-between gap-md pb-md border-b border-outline-variant">
+              <div class="flex flex-col gap-xs">
+                <h3 class="font-title text-title-md text-on-surface text-balance" data-design-text-token="title-md">
+                  4th International Conference (iCoMET)
+                </h3>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+                  Computing, Mathematics &amp; Engineering Technologies · Sukkur IBA
+                </p>
+              </div>
+              <span class="font-mono text-mono-sm text-primary tabular-nums shrink-0" data-design-text-token="mono-sm">Mar 2023</span>
+            </div>
+
+            <div class="flex items-start justify-between gap-md">
+              <div class="flex flex-col gap-xs">
+                <h3 class="font-title text-title-md text-on-surface text-balance" data-design-text-token="title-md">
+                  SQL Mastery &amp; MongoDB University Certifications
+                </h3>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+                  5 SQL Specializations &amp; Advanced NoSQL MongoDB Certifications
+                </p>
+              </div>
+              <span class="font-mono text-mono-sm text-primary tabular-nums shrink-0" data-design-text-token="mono-sm">Verified</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Categorized Technical Skills Matrix (Including Image Processing Keywords) -->
+        <div id="skills" class="lg:col-span-7 flex flex-col gap-lg">
+          <div class="border-b border-outline-variant pb-sm">
+            <h2 class="font-headline text-headline-md md:text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">
+              Technical Skills Matrix
+            </h2>
+          </div>
+
+          <div class="bg-surface-card border border-outline-variant rounded-md p-lg grid grid-cols-1 sm:grid-cols-2 gap-lg">
+            <!-- Category 0: Medical Imaging -->
+            <div class="flex flex-col gap-sm sm:col-span-2 pb-md border-b border-outline-variant">
+              <h3 class="font-mono text-mono-sm text-primary" data-design-text-token="mono-sm">MEDICAL IMAGING &amp; DEEP LEARNING</h3>
+              <div class="flex flex-wrap gap-sm">
+                <span class="px-sm py-xs rounded-sm bg-primary-container text-on-primary-container font-mono text-mono-sm" data-design-text-token="mono-sm">Medical Image Analysis</span>
+                <span class="px-sm py-xs rounded-sm bg-primary-container text-on-primary-container font-mono text-mono-sm" data-design-text-token="mono-sm">Image Classification</span>
+                <span class="px-sm py-xs rounded-sm bg-primary-container text-on-primary-container font-mono text-mono-sm" data-design-text-token="mono-sm">Semantic Segmentation</span>
+                <span class="px-sm py-xs rounded-sm bg-primary-container text-on-primary-container font-mono text-mono-sm" data-design-text-token="mono-sm">Disease Grading (QWK)</span>
+                <span class="px-sm py-xs rounded-sm bg-primary-container text-on-primary-container font-mono text-mono-sm" data-design-text-token="mono-sm">Chest X-ray</span>
+                <span class="px-sm py-xs rounded-sm bg-primary-container text-on-primary-container font-mono text-mono-sm" data-design-text-token="mono-sm">MRI</span>
+                <span class="px-sm py-xs rounded-sm bg-primary-container text-on-primary-container font-mono text-mono-sm" data-design-text-token="mono-sm">Dermoscopy</span>
+                <span class="px-sm py-xs rounded-sm bg-primary-container text-on-primary-container font-mono text-mono-sm" data-design-text-token="mono-sm">Ultrasound</span>
+                <span class="px-sm py-xs rounded-sm bg-primary-container text-on-primary-container font-mono text-mono-sm" data-design-text-token="mono-sm">Retinal Fundus</span>
+                <span class="px-sm py-xs rounded-sm bg-primary-container text-on-primary-container font-mono text-mono-sm" data-design-text-token="mono-sm">Histopathology</span>
+                <span class="px-sm py-xs rounded-sm bg-primary-container text-on-primary-container font-mono text-mono-sm" data-design-text-token="mono-sm">U-Net</span>
+                <span class="px-sm py-xs rounded-sm bg-primary-container text-on-primary-container font-mono text-mono-sm" data-design-text-token="mono-sm">ConvNeXt / EfficientNet</span>
+                <span class="px-sm py-xs rounded-sm bg-primary-container text-on-primary-container font-mono text-mono-sm" data-design-text-token="mono-sm">Transfer Learning</span>
+                <span class="px-sm py-xs rounded-sm bg-primary-container text-on-primary-container font-mono text-mono-sm" data-design-text-token="mono-sm">Grad-CAM / Explainable AI</span>
+                <span class="px-sm py-xs rounded-sm bg-primary-container text-on-primary-container font-mono text-mono-sm" data-design-text-token="mono-sm">Test-Time Augmentation</span>
+                <span class="px-sm py-xs rounded-sm bg-primary-container text-on-primary-container font-mono text-mono-sm" data-design-text-token="mono-sm">k-Fold Ensembling</span>
+                <span class="px-sm py-xs rounded-sm bg-primary-container text-on-primary-container font-mono text-mono-sm" data-design-text-token="mono-sm">Class Imbalance</span>
+                <span class="px-sm py-xs rounded-sm bg-primary-container text-on-primary-container font-mono text-mono-sm" data-design-text-token="mono-sm">Dice / IoU / AUC</span>
+                <span class="px-sm py-xs rounded-sm bg-primary-container text-on-primary-container font-mono text-mono-sm" data-design-text-token="mono-sm">Patient-Level Splitting</span>
+                <span class="px-sm py-xs rounded-sm bg-primary-container text-on-primary-container font-mono text-mono-sm" data-design-text-token="mono-sm">PyTorch / timm</span>
+                <span class="px-sm py-xs rounded-sm bg-primary-container text-on-primary-container font-mono text-mono-sm" data-design-text-token="mono-sm">Albumentations</span>
+              </div>
+            </div>
+
+            <!-- Category 1: Image Processing & Computer Vision -->
+            <div class="flex flex-col gap-sm sm:col-span-2 pb-md border-b border-outline-variant">
+              <h3 class="font-mono text-mono-sm text-primary" data-design-text-token="mono-sm">IMAGE PROCESSING &amp; COMPUTER VISION</h3>
+              <div class="flex flex-wrap gap-sm">
+                <span class="px-sm py-xs rounded-sm bg-primary-container text-on-primary-container font-mono text-mono-sm" data-design-text-token="mono-sm">Digital Image Processing</span>
+                <span class="px-sm py-xs rounded-sm bg-primary-container text-on-primary-container font-mono text-mono-sm" data-design-text-token="mono-sm">OpenCV</span>
+                <span class="px-sm py-xs rounded-sm bg-primary-container text-on-primary-container font-mono text-mono-sm" data-design-text-token="mono-sm">YOLOv5</span>
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">Object Detection &amp; Recognition</span>
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">Image Segmentation</span>
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">Feature Extraction</span>
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">Edge Detection</span>
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">Spatial Filtering</span>
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">Histogram Equalization</span>
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">Morphological Operations</span>
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">Color Space Conversion</span>
+              </div>
+            </div>
+
+            <!-- Category 2: Frontend & UI Engineering -->
+            <div class="flex flex-col gap-sm">
+              <h3 class="font-mono text-mono-sm text-primary" data-design-text-token="mono-sm">FRONTEND &amp; STATE</h3>
+              <div class="flex flex-wrap gap-sm">
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">React.js</span>
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">Next.js</span>
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">Redux</span>
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">Zustand</span>
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">JavaScript</span>
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">Tailwind CSS</span>
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">Bootstrap 5</span>
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">HTML5 / CSS3</span>
+              </div>
+            </div>
+
+            <!-- Category 3: Backend & Databases -->
+            <div class="flex flex-col gap-sm">
+              <h3 class="font-mono text-mono-sm text-primary" data-design-text-token="mono-sm">BACKEND &amp; DATABASES</h3>
+              <div class="flex flex-wrap gap-sm">
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">Node.js</span>
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">Express.js</span>
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">MongoDB</span>
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">SQL / MySQL</span>
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">MSSQL</span>
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">GraphQL</span>
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">JWT / OAuth</span>
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">Java</span>
+              </div>
+            </div>
+
+            <!-- Category 4: Cloud & Research Tools -->
+            <div class="flex flex-col gap-sm sm:col-span-2 pt-sm border-t border-outline-variant">
+              <h3 class="font-mono text-mono-sm text-primary" data-design-text-token="mono-sm">CLOUD, RESEARCH &amp; DEVELOPER TOOLS</h3>
+              <div class="flex flex-wrap gap-sm">
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">Python</span>
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">Google Colab / Kaggle GPUs</span>
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">AWS Elastic Beanstalk</span>
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">Git / GitHub</span>
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">LaTeX / Overleaf</span>
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">EndNote</span>
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">SPSS</span>
+                <span class="px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">ATLAS.ti</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. Extracurricular Activities, Volunteering & Languages -->
+      <section id="activities" aria-labelledby="activities-heading" class="flex flex-col gap-lg">
+        <div class="flex flex-wrap items-baseline justify-between gap-sm border-b border-outline-variant pb-sm">
+          <h2 id="activities-heading" class="font-headline text-headline-md md:text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">
+            Leadership, Volunteering &amp; Languages
+          </h2>
+          <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">COMMUNITY &amp; COMMUNICATION</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-lg items-stretch">
+          <article class="h-full bg-surface-card border border-outline-variant rounded-md p-lg flex flex-col gap-sm">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-mono text-mono-sm text-primary" data-design-text-token="mono-sm">EXTRACURRICULAR</span>
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">2020 – 2022</span>
+            </div>
+            <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Public Speaking &amp; Literacy Society (PSLS)</h3>
+            <p class="font-body text-body-sm text-on-surface-variant text-pretty" data-design-text-token="body-sm">
+              Active Member at Sukkur IBA University; participated in public speaking forums and book review competitions.
+            </p>
+          </article>
+
+          <article class="h-full bg-surface-card border border-outline-variant rounded-md p-lg flex flex-col gap-sm">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-mono text-mono-sm text-primary" data-design-text-token="mono-sm">VOLUNTEERING</span>
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">2019 – 2023</span>
+            </div>
+            <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Community Welfare Society</h3>
+            <p class="font-body text-body-sm text-on-surface-variant text-pretty" data-design-text-token="body-sm">
+              Executive Member; organized Corona vaccination &amp; eye-checkup camps with Al-Shifa Hospital, WHO Polio drives, and RBC Sukkur blood drives.
+            </p>
+          </article>
+
+          <article class="h-full bg-surface-card border border-outline-variant rounded-md p-lg flex flex-col gap-sm">
+            <span class="font-mono text-mono-sm text-primary" data-design-text-token="mono-sm">LANGUAGE SKILLS</span>
+            <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Multilingual Proficiency</h3>
+            <div class="flex flex-col gap-xs pt-xs">
+              <div class="flex items-center justify-between font-body text-body-sm">
+                <span class="text-on-surface font-medium" data-design-text-token="body-sm">Pashto</span>
+                <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">Mother tongue</span>
+              </div>
+              <div class="flex items-center justify-between font-body text-body-sm">
+                <span class="text-on-surface font-medium" data-design-text-token="body-sm">English</span>
+                <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">Professional</span>
+              </div>
+              <div class="flex items-center justify-between font-body text-body-sm">
+                <span class="text-on-surface font-medium" data-design-text-token="body-sm">Urdu</span>
+                <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">Professional</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 8. Minimalist Contact & Footer Section -->
+    <footer class="bg-surface-card border-t border-outline-variant mt-auto">
+      <div class="max-w-6xl mx-auto px-md md:px-xl py-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-lg">
+        <div class="flex flex-col gap-sm">
+          <div class="flex flex-wrap items-center gap-md">
+            <span class="inline-flex items-center gap-sm px-md py-xs rounded-full bg-success-container text-on-success-container border border-outline-variant font-label text-label-md" data-design-text-token="label-md">
+              <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+              Applying to MAIA Erasmus Mundus · Open to M.Sc. Research &amp; Engineering Roles
+            </span>
+          </div>
+          <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+            Direct contact for university admissions committees, research labs, and engineering hiring teams:
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-md">
+          <!-- Direct Email Copy-to-Clipboard Button -->
+          <button id="copy-email-btn" type="button" onclick="copyEmailToClipboard()" class="inline-flex items-center gap-sm px-md py-sm rounded bg-surface text-on-surface border border-outline-variant hover:border-primary hover:text-primary font-mono text-mono-md transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <span id="copy-email-icon" class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">content_copy</span>
+            <span id="copy-email-label" data-design-text-token="mono-md">irfanullah.bses19@gmail.com</span>
+          </button>
+
+          <nav aria-label="Footer social links" class="flex items-center gap-md">
+            <a href="https://github.com/send-to-irfan" target="_blank" rel="noopener noreferrer" class="font-label text-label-md text-on-surface-variant hover:text-primary transition-colors duration-state-change ease-state-change" data-design-text-token="label-md">GitHub</a>
+            <a href="https://www.linkedin.com/in/irfanullah07/" target="_blank" rel="noopener noreferrer" class="font-label text-label-md text-on-surface-variant hover:text-primary transition-colors duration-state-change ease-state-change" data-design-text-token="label-md">LinkedIn</a>
+          </nav>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Subtle Feedback Toast for Copy / Document Preview -->
+  <div id="status-toast" role="status" aria-live="polite" class="hidden fixed bottom-lg right-lg z-40 bg-on-surface text-on-primary px-md py-sm rounded-md font-label text-label-md"></div>
+
+  <script>
+    function showToast(message) {
+      var toast = document.getElementById('status-toast');
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.remove('hidden');
+      setTimeout(function () {
+        toast.classList.add('hidden');
+      }, 2600);
+    }
+
+    function copyEmailToClipboard() {
+      var email = 'irfanullah.bses19@gmail.com';
+      var label = document.getElementById('copy-email-label');
+      var icon = document.getElementById('copy-email-icon');
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(email).catch(function () {});
+      }
+
+      if (label && icon) {
+        label.textContent = 'Copied: ' + email;
+        icon.textContent = 'check';
+        setTimeout(function () {
+          label.textContent = email;
+          icon.textContent = 'content_copy';
+        }, 2000);
+      }
+      showToast('Email address copied to clipboard.');
+    }
+
+    function handleDocumentAction(docName) {
+      showToast('Prepared ' + docName + ' preview.');
+    }
+
+    function toggleMobileMenu() {
+      var drawer = document.getElementById('mobile-nav-drawer');
+      var toggle = document.getElementById('mobile-menu-toggle');
+      var icon = document.getElementById('mobile-menu-icon');
+      if (!drawer || !toggle || !icon) return;
+      var isHidden = drawer.classList.contains('hidden');
+      if (isHidden) {
+        drawer.classList.remove('hidden');
+        toggle.setAttribute('aria-expanded', 'true');
+        icon.textContent = 'close';
+      } else {
+        drawer.classList.add('hidden');
+        toggle.setAttribute('aria-expanded', 'false');
+        icon.textContent = 'menu';
+      }
+    }
+
+    function closeMobileMenu() {
+      var drawer = document.getElementById('mobile-nav-drawer');
+      var toggle = document.getElementById('mobile-menu-toggle');
+      var icon = document.getElementById('mobile-menu-icon');
+      if (!drawer || !toggle || !icon) return;
+      drawer.classList.add('hidden');
+      toggle.setAttribute('aria-expanded', 'false');
+      icon.textContent = 'menu';
+    }
+  </script>
+
+
+</body></html>
