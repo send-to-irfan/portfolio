@@ -25,9 +25,42 @@
       "url": "https://www.kaggle.com/datasets/paultimothymooney/chest-xray-pneumonia"
     },
     "repo_url": "https://github.com/send-to-irfan/maia-pneumonia-xray",
-    "ours": null,
-    "baseline": null,
-    "figures": []
+    "ours": {
+      "model": "convnext_small.fb_in22k_ft_in1k",
+      "img_size": 384,
+      "folds": 1,
+      "test": {
+        "accuracy": 0.9783845278725825,
+        "balanced_accuracy": 0.9785753615018551,
+        "macro_f1": 0.9729496845668564,
+        "kappa": 0.945906465895583,
+        "n": 879,
+        "auc": 0.9967815519343463,
+        "sensitivity": 0.9781591263650546,
+        "specificity": 0.9789915966386554
+      }
+    },
+    "baseline": {
+      "model": "resnet50.a1_in1k",
+      "img_size": 384,
+      "folds": 1,
+      "test": {
+        "accuracy": 0.9783845278725825,
+        "balanced_accuracy": 0.971971315827423,
+        "macro_f1": 0.9725954793452845,
+        "kappa": 0.9451910486260842,
+        "n": 879,
+        "auc": 0.9967455000721036,
+        "sensitivity": 0.9859594383775351,
+        "specificity": 0.957983193277311
+      }
+    },
+    "figures": [
+      "img/02_pneumonia_xray_gradcam.png",
+      "img/02_pneumonia_xray_confusion.png",
+      "img/02_pneumonia_xray_roc.png",
+      "img/02_pneumonia_xray_curves.png"
+    ]
   },
   {
     "name": "03_brain_tumor_mri",
@@ -40,9 +73,38 @@
       "url": "https://www.kaggle.com/datasets/masoudnickparvar/brain-tumor-mri-dataset"
     },
     "repo_url": "https://github.com/send-to-irfan/maia-brain-tumor-mri",
-    "ours": null,
-    "baseline": null,
-    "figures": []
+    "ours": {
+      "model": "convnext_small.fb_in22k_ft_in1k",
+      "img_size": 384,
+      "folds": 1,
+      "test": {
+        "accuracy": 0.9861111111111112,
+        "balanced_accuracy": 0.9861111111111112,
+        "macro_f1": 0.986112688758317,
+        "kappa": 0.9814814814814815,
+        "n": 1080,
+        "auc": 0.9988694558756287
+      }
+    },
+    "baseline": {
+      "model": "resnet50.a1_in1k",
+      "img_size": 384,
+      "folds": 1,
+      "test": {
+        "accuracy": 0.9842592592592593,
+        "balanced_accuracy": 0.9842592592592593,
+        "macro_f1": 0.9842539754572851,
+        "kappa": 0.9790123456790123,
+        "n": 1080,
+        "auc": 0.9990500685871057
+      }
+    },
+    "figures": [
+      "img/03_brain_tumor_mri_gradcam.png",
+      "img/03_brain_tumor_mri_confusion.png",
+      "img/03_brain_tumor_mri_roc.png",
+      "img/03_brain_tumor_mri_curves.png"
+    ]
   },
   {
     "name": "04_covid_radiography",
@@ -55,9 +117,38 @@
       "url": "https://www.kaggle.com/datasets/tawsifurrahman/covid19-radiography-database"
     },
     "repo_url": "https://github.com/send-to-irfan/maia-covid-radiography",
-    "ours": null,
-    "baseline": null,
-    "figures": []
+    "ours": {
+      "model": "convnext_small.fb_in22k_ft_in1k",
+      "img_size": 320,
+      "folds": 1,
+      "test": {
+        "accuracy": 0.9622047244094488,
+        "balanced_accuracy": 0.9662652181744605,
+        "macro_f1": 0.968129716301526,
+        "kappa": 0.9421377855750867,
+        "n": 3175,
+        "auc": 0.9942166446004528
+      }
+    },
+    "baseline": {
+      "model": "resnet50.a1_in1k",
+      "img_size": 320,
+      "folds": 1,
+      "test": {
+        "accuracy": 0.9537007874015748,
+        "balanced_accuracy": 0.9553674089101523,
+        "macro_f1": 0.9598712901731203,
+        "kappa": 0.9290212328748374,
+        "n": 3175,
+        "auc": 0.9947666145507138
+      }
+    },
+    "figures": [
+      "img/04_covid_radiography_gradcam.png",
+      "img/04_covid_radiography_confusion.png",
+      "img/04_covid_radiography_roc.png",
+      "img/04_covid_radiography_curves.png"
+    ]
   },
   {
     "name": "05_malaria_cells",
@@ -70,9 +161,42 @@
       "url": "https://www.kaggle.com/datasets/iarunava/cell-images-for-detecting-malaria"
     },
     "repo_url": "https://github.com/send-to-irfan/maia-malaria-cells",
-    "ours": null,
-    "baseline": null,
-    "figures": []
+    "ours": {
+      "model": "efficientnet_b0.ra_in1k",
+      "img_size": 128,
+      "folds": 1,
+      "test": {
+        "accuracy": 0.9772617319787131,
+        "balanced_accuracy": 0.9772617319787131,
+        "macro_f1": 0.9772605344613535,
+        "kappa": 0.9545234639574263,
+        "n": 4134,
+        "auc": 0.9980088889637867,
+        "sensitivity": 0.98451862602806,
+        "specificity": 0.9700048379293662
+      }
+    },
+    "baseline": {
+      "model": "resnet50.a1_in1k",
+      "img_size": 128,
+      "folds": 1,
+      "test": {
+        "accuracy": 0.9714562167392357,
+        "balanced_accuracy": 0.9714562167392355,
+        "macro_f1": 0.9714557891595523,
+        "kappa": 0.9429124334784712,
+        "n": 4134,
+        "auc": 0.996143465787741,
+        "sensitivity": 0.9753265602322206,
+        "specificity": 0.9675858732462506
+      }
+    },
+    "figures": [
+      "img/05_malaria_cells_gradcam.png",
+      "img/05_malaria_cells_confusion.png",
+      "img/05_malaria_cells_roc.png",
+      "img/05_malaria_cells_curves.png"
+    ]
   },
   {
     "name": "06_breast_ultrasound",
@@ -85,9 +209,38 @@
       "url": "https://www.kaggle.com/datasets/aryashah2k/breast-ultrasound-images-dataset"
     },
     "repo_url": "https://github.com/send-to-irfan/maia-breast-ultrasound",
-    "ours": null,
-    "baseline": null,
-    "figures": []
+    "ours": {
+      "model": "convnext_small.fb_in22k_ft_in1k",
+      "img_size": 320,
+      "folds": 5,
+      "test": {
+        "accuracy": 0.905982905982906,
+        "balanced_accuracy": 0.9157217334636689,
+        "macro_f1": 0.8922680363879246,
+        "kappa": 0.8430870519385516,
+        "n": 117,
+        "auc": 0.9894810520628209
+      }
+    },
+    "baseline": {
+      "model": "resnet50.a1_in1k",
+      "img_size": 320,
+      "folds": 1,
+      "test": {
+        "accuracy": 0.7777777777777778,
+        "balanced_accuracy": 0.7071195829260345,
+        "macro_f1": 0.7376346742626826,
+        "kappa": 0.5980975029726516,
+        "n": 117,
+        "auc": 0.9278651140846602
+      }
+    },
+    "figures": [
+      "img/06_breast_ultrasound_gradcam.png",
+      "img/06_breast_ultrasound_confusion.png",
+      "img/06_breast_ultrasound_roc.png",
+      "img/06_breast_ultrasound_curves.png"
+    ]
   },
   {
     "name": "07_lung_colon_histopathology",
@@ -100,9 +253,38 @@
       "url": "https://www.kaggle.com/datasets/andrewmvd/lung-and-colon-cancer-histopathological-images"
     },
     "repo_url": "https://github.com/send-to-irfan/maia-lung-colon-histopathology",
-    "ours": null,
-    "baseline": null,
-    "figures": []
+    "ours": {
+      "model": "convnext_small.fb_in22k_ft_in1k",
+      "img_size": 256,
+      "folds": 1,
+      "test": {
+        "accuracy": 0.9994444444444445,
+        "balanced_accuracy": 0.9994459833795014,
+        "macro_f1": 0.9994413135374177,
+        "kappa": 0.9993055432310913,
+        "n": 1800,
+        "auc": 0.9999976753489779
+      }
+    },
+    "baseline": {
+      "model": "resnet50.a1_in1k",
+      "img_size": 256,
+      "folds": 1,
+      "test": {
+        "accuracy": 0.9994444444444445,
+        "balanced_accuracy": 0.9994459833795014,
+        "macro_f1": 0.9994413135374177,
+        "kappa": 0.9993055432310913,
+        "n": 1800,
+        "auc": 0.999998450232652
+      }
+    },
+    "figures": [
+      "img/07_lung_colon_histopathology_gradcam.png",
+      "img/07_lung_colon_histopathology_confusion.png",
+      "img/07_lung_colon_histopathology_roc.png",
+      "img/07_lung_colon_histopathology_curves.png"
+    ]
   },
   {
     "name": "08_alzheimer_mri",
@@ -115,9 +297,26 @@
       "url": "https://www.kaggle.com/datasets/uraninjo/augmented-alzheimer-mri-dataset"
     },
     "repo_url": "https://github.com/send-to-irfan/maia-alzheimer-mri",
-    "ours": null,
+    "ours": {
+      "model": "convnext_small.fb_in22k_ft_in1k",
+      "img_size": 256,
+      "folds": 1,
+      "test": {
+        "accuracy": 0.98125,
+        "balanced_accuracy": 0.9879408759772565,
+        "macro_f1": 0.9874063708617082,
+        "kappa": 0.969196103877583,
+        "n": 960,
+        "auc": 0.9991448290389314
+      }
+    },
     "baseline": null,
-    "figures": []
+    "figures": [
+      "img/08_alzheimer_mri_gradcam.png",
+      "img/08_alzheimer_mri_confusion.png",
+      "img/08_alzheimer_mri_roc.png",
+      "img/08_alzheimer_mri_curves.png"
+    ]
   },
   {
     "name": "09_lgg_mri_segmentation",
@@ -130,9 +329,32 @@
       "url": "https://www.kaggle.com/datasets/mateuszbuda/lgg-mri-segmentation"
     },
     "repo_url": "https://github.com/send-to-irfan/maia-lgg-mri-segmentation",
-    "ours": null,
-    "baseline": null,
-    "figures": []
+    "ours": {
+      "model": "Unet-efficientnet-b4",
+      "img_size": 256,
+      "folds": 1,
+      "test": {
+        "dice": 0.8978012800216675,
+        "iou": 0.8677008152008057,
+        "dice_tumour_slices": 0.7680003643035889,
+        "n": 533
+      }
+    },
+    "baseline": {
+      "model": "Unet-resnet34",
+      "img_size": 256,
+      "folds": 1,
+      "test": {
+        "dice": 0.8620928525924683,
+        "iou": 0.8320313692092896,
+        "dice_tumour_slices": 0.7219157218933105,
+        "n": 533
+      }
+    },
+    "figures": [
+      "img/09_lgg_mri_segmentation_predictions.png",
+      "img/09_lgg_mri_segmentation_curves.png"
+    ]
   },
   {
     "name": "10_aptos_diabetic_retinopathy",

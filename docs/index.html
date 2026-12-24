@@ -378,6 +378,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <p class="font-body text-body-sm text-on-surface-variant text-pretty">Binary lesion classification on ISIC dermoscopy images.</p>
               <p class="font-mono text-mono-sm text-on-surface-variant">Code published on GitHub · results to be published after GPU training</p>
               
+              
             </div>
             <footer class="pt-sm border-t border-outline-variant flex flex-wrap items-center gap-lg">
               <a href="https://github.com/send-to-irfan/maia-skin-cancer" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-xs font-label text-label-md text-primary hover:underline">
@@ -393,8 +394,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <span class="inline-flex items-center px-sm py-xs rounded-sm bg-primary-container text-on-primary-container font-mono text-mono-sm shrink-0">Chest X-ray</span>
               </header>
               <p class="font-body text-body-sm text-on-surface-variant text-pretty">Pneumonia vs normal on paediatric chest radiographs, with a proper re-split (the official val set has only 16 images).</p>
-              <p class="font-mono text-mono-sm text-on-surface-variant">Code published on GitHub · results to be published after GPU training</p>
-              
+              <div class="font-mono text-mono-md tabular-nums text-on-surface">AUC <b>0.9968</b> <span class="text-success">(+0.0000 vs ResNet50 baseline)</span><div class="text-on-surface-variant text-mono-sm">convnext_small.fb_in22k_ft_in1k · 384px · held-out test split</div></div>
+              <p class="font-mono text-mono-sm text-on-surface-variant">Note: Equal accuracy to the baseline; differences are within noise.</p>
+              <img src="img/02_pneumonia_xray_gradcam.png" alt="Results figure for Pneumonia Detection from Chest X-rays" loading="lazy" class="w-full rounded-md border border-outline-variant">
             </div>
             <footer class="pt-sm border-t border-outline-variant flex flex-wrap items-center gap-lg">
               <a href="https://github.com/send-to-irfan/maia-pneumonia-xray" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-xs font-label text-label-md text-primary hover:underline">
@@ -410,8 +412,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <span class="inline-flex items-center px-sm py-xs rounded-sm bg-primary-container text-on-primary-container font-mono text-mono-sm shrink-0">MRI</span>
               </header>
               <p class="font-body text-body-sm text-on-surface-variant text-pretty">Glioma / meningioma / pituitary / no tumour.</p>
-              <p class="font-mono text-mono-sm text-on-surface-variant">Code published on GitHub · results to be published after GPU training</p>
-              
+              <div class="font-mono text-mono-md tabular-nums text-on-surface">AUC <b>0.9989</b> <span class="text-success">(-0.0002 vs ResNet50 baseline)</span><div class="text-on-surface-variant text-mono-sm">convnext_small.fb_in22k_ft_in1k · 384px · held-out test split</div></div>
+              <p class="font-mono text-mono-sm text-on-surface-variant">Note: Equivalent to the baseline (about 2 images apart).</p>
+              <img src="img/03_brain_tumor_mri_gradcam.png" alt="Results figure for Brain Tumour MRI Classification (4 classes)" loading="lazy" class="w-full rounded-md border border-outline-variant">
             </div>
             <footer class="pt-sm border-t border-outline-variant flex flex-wrap items-center gap-lg">
               <a href="https://github.com/send-to-irfan/maia-brain-tumor-mri" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-xs font-label text-label-md text-primary hover:underline">
@@ -427,8 +430,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <span class="inline-flex items-center px-sm py-xs rounded-sm bg-primary-container text-on-primary-container font-mono text-mono-sm shrink-0">Chest X-ray</span>
               </header>
               <p class="font-body text-body-sm text-on-surface-variant text-pretty">COVID, lung opacity, viral pneumonia, normal. Heavily imbalanced.</p>
-              <p class="font-mono text-mono-sm text-on-surface-variant">Code published on GitHub · results to be published after GPU training</p>
-              
+              <div class="font-mono text-mono-md tabular-nums text-on-surface">AUC <b>0.9942</b> <span class="text-success">(-0.0005 vs ResNet50 baseline)</span><div class="text-on-surface-variant text-mono-sm">convnext_small.fb_in22k_ft_in1k · 320px · held-out test split</div></div>
+              <p class="font-mono text-mono-sm text-on-surface-variant">Note: Single run; modest gain on imbalanced classes.</p>
+              <img src="img/04_covid_radiography_gradcam.png" alt="Results figure for COVID-19 Radiography (4-class chest X-ray)" loading="lazy" class="w-full rounded-md border border-outline-variant">
             </div>
             <footer class="pt-sm border-t border-outline-variant flex flex-wrap items-center gap-lg">
               <a href="https://github.com/send-to-irfan/maia-covid-radiography" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-xs font-label text-label-md text-primary hover:underline">
@@ -444,8 +448,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <span class="inline-flex items-center px-sm py-xs rounded-sm bg-primary-container text-on-primary-container font-mono text-mono-sm shrink-0">Microscopy</span>
               </header>
               <p class="font-body text-body-sm text-on-surface-variant text-pretty">Parasitized vs uninfected single-cell images (about 27.5k).</p>
-              <p class="font-mono text-mono-sm text-on-surface-variant">Code published on GitHub · results to be published after GPU training</p>
+              <div class="font-mono text-mono-md tabular-nums text-on-surface">AUC <b>0.9980</b> <span class="text-success">(+0.0019 vs ResNet50 baseline)</span><div class="text-on-surface-variant text-mono-sm">efficientnet_b0.ra_in1k · 128px · held-out test split</div></div>
               
+              <img src="img/05_malaria_cells_gradcam.png" alt="Results figure for Malaria Parasite Detection in Blood Smears" loading="lazy" class="w-full rounded-md border border-outline-variant">
             </div>
             <footer class="pt-sm border-t border-outline-variant flex flex-wrap items-center gap-lg">
               <a href="https://github.com/send-to-irfan/maia-malaria-cells" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-xs font-label text-label-md text-primary hover:underline">
@@ -461,8 +466,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <span class="inline-flex items-center px-sm py-xs rounded-sm bg-primary-container text-on-primary-container font-mono text-mono-sm shrink-0">Ultrasound</span>
               </header>
               <p class="font-body text-body-sm text-on-surface-variant text-pretty">Benign / malignant / normal on BUSI (780 images, small and noisy).</p>
-              <p class="font-mono text-mono-sm text-on-surface-variant">Code published on GitHub · results to be published after GPU training</p>
-              
+              <div class="font-mono text-mono-md tabular-nums text-on-surface">AUC <b>0.9895</b> <span class="text-success">(+0.0616 vs ResNet50 baseline)</span><div class="text-on-surface-variant text-mono-sm">convnext_small.fb_in22k_ft_in1k · 320px · held-out test split</div></div>
+              <p class="font-mono text-mono-sm text-on-surface-variant">Note: 117 test images; baseline used 10 epochs and 1 fold, ours 5 folds, so not like-for-like.</p>
+              <img src="img/06_breast_ultrasound_gradcam.png" alt="Results figure for Breast Ultrasound Lesion Classification" loading="lazy" class="w-full rounded-md border border-outline-variant">
             </div>
             <footer class="pt-sm border-t border-outline-variant flex flex-wrap items-center gap-lg">
               <a href="https://github.com/send-to-irfan/maia-breast-ultrasound" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-xs font-label text-label-md text-primary hover:underline">
@@ -478,8 +484,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <span class="inline-flex items-center px-sm py-xs rounded-sm bg-primary-container text-on-primary-container font-mono text-mono-sm shrink-0">Histopathology</span>
               </header>
               <p class="font-body text-body-sm text-on-surface-variant text-pretty">5-class tissue classification (lung/colon adenocarcinoma, benign, squamous).</p>
-              <p class="font-mono text-mono-sm text-on-surface-variant">Code published on GitHub · results to be published after GPU training</p>
-              
+              <div class="font-mono text-mono-md tabular-nums text-on-surface">AUC <b>1.0000</b> <span class="text-success">(-0.0000 vs ResNet50 baseline)</span><div class="text-on-surface-variant text-mono-sm">convnext_small.fb_in22k_ft_in1k · 256px · held-out test split</div></div>
+              <p class="font-mono text-mono-sm text-on-surface-variant">Note: Saturated benchmark (both 99.94%); LC25000 is augmented, so near-duplicates may leak.</p>
+              <img src="img/07_lung_colon_histopathology_gradcam.png" alt="Results figure for Lung and Colon Cancer Histopathology (LC25000)" loading="lazy" class="w-full rounded-md border border-outline-variant">
             </div>
             <footer class="pt-sm border-t border-outline-variant flex flex-wrap items-center gap-lg">
               <a href="https://github.com/send-to-irfan/maia-lung-colon-histopathology" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-xs font-label text-label-md text-primary hover:underline">
@@ -495,8 +502,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <span class="inline-flex items-center px-sm py-xs rounded-sm bg-primary-container text-on-primary-container font-mono text-mono-sm shrink-0">MRI</span>
               </header>
               <p class="font-body text-body-sm text-on-surface-variant text-pretty">Non / very mild / mild / moderate demented slices. Imbalanced in the original data.</p>
-              <p class="font-mono text-mono-sm text-on-surface-variant">Code published on GitHub · results to be published after GPU training</p>
-              
+              <div class="font-mono text-mono-md tabular-nums text-on-surface">AUC <b>0.9991</b><div class="text-on-surface-variant text-mono-sm">convnext_small.fb_in22k_ft_in1k · 256px · held-out test split</div></div>
+              <p class="font-mono text-mono-sm text-on-surface-variant">Note: No baseline run; split by image (no patient IDs), so scores are likely optimistic.</p>
+              <img src="img/08_alzheimer_mri_gradcam.png" alt="Results figure for Alzheimer&#x27;s Disease Staging from MRI" loading="lazy" class="w-full rounded-md border border-outline-variant">
             </div>
             <footer class="pt-sm border-t border-outline-variant flex flex-wrap items-center gap-lg">
               <a href="https://github.com/send-to-irfan/maia-alzheimer-mri" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-xs font-label text-label-md text-primary hover:underline">
@@ -512,8 +520,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <span class="inline-flex items-center px-sm py-xs rounded-sm bg-primary-container text-on-primary-container font-mono text-mono-sm shrink-0">MRI (segmentation)</span>
               </header>
               <p class="font-body text-body-sm text-on-surface-variant text-pretty">FLAIR abnormality segmentation on 110 patients, split by patient to avoid leakage.</p>
-              <p class="font-mono text-mono-sm text-on-surface-variant">Code published on GitHub · results to be published after GPU training</p>
-              
+              <div class="font-mono text-mono-md tabular-nums text-on-surface">Dice <b>0.8978</b> <span class="text-success">(+0.0357 vs ResNet50 baseline)</span><div class="text-on-surface-variant text-mono-sm">Unet-efficientnet-b4 · 256px · held-out test split</div></div>
+              <p class="font-mono text-mono-sm text-on-surface-variant">Note: Not like-for-like: different encoder and 10 vs up to 40 epochs.</p>
+              <img src="img/09_lgg_mri_segmentation_predictions.png" alt="Results figure for Brain MRI Lesion Segmentation (LGG, U-Net)" loading="lazy" class="w-full rounded-md border border-outline-variant">
             </div>
             <footer class="pt-sm border-t border-outline-variant flex flex-wrap items-center gap-lg">
               <a href="https://github.com/send-to-irfan/maia-lgg-mri-segmentation" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-xs font-label text-label-md text-primary hover:underline">
@@ -530,6 +539,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               </header>
               <p class="font-body text-body-sm text-on-surface-variant text-pretty">5-grade DR severity as ordinal regression scored by quadratic weighted kappa. A real Kaggle competition with a public leaderboard.</p>
               <p class="font-mono text-mono-sm text-on-surface-variant">Code published on GitHub · results to be published after GPU training</p>
+              
               
             </div>
             <footer class="pt-sm border-t border-outline-variant flex flex-wrap items-center gap-lg">

@@ -18,7 +18,16 @@ REPO = Path(__file__).resolve().parent.parent
 DOCS = REPO / "docs"
 START, END = "<!-- MI-PROJECTS:START -->", "<!-- MI-PROJECTS:END -->"
 LABEL = {"auc": "AUC", "accuracy": "Accuracy", "macro_f1": "Macro-F1", "qwk": "QWK", "dice": "Dice", "iou": "IoU"}
-FIGS = ["confusion.png", "gradcam.png", "predictions.png", "roc.png", "curves.png"]
+FIGS = ["gradcam.png", "predictions.png", "confusion.png", "roc.png", "curves.png"]  # first one is the card image
+CAVEAT = {
+    "02_pneumonia_xray": "Equal accuracy to the baseline; differences are within noise.",
+    "03_brain_tumor_mri": "Equivalent to the baseline (about 2 images apart).",
+    "04_covid_radiography": "Single run; modest gain on imbalanced classes.",
+    "06_breast_ultrasound": "117 test images; baseline used 10 epochs and 1 fold, ours 5 folds, so not like-for-like.",
+    "07_lung_colon_histopathology": "Saturated benchmark (both 99.94%); LC25000 is augmented, so near-duplicates may leak.",
+    "08_alzheimer_mri": "No baseline run; split by image (no patient IDs), so scores are likely optimistic.",
+    "09_lgg_mri_segmentation": "Not like-for-like: different encoder and 10 vs up to 40 epochs.",
+}
 ICONS = {"Dermoscopy": "dermatology", "Chest X-ray": "pulmonology", "MRI": "neurology", "Microscopy": "microbiology",
          "Ultrasound": "monitor_heart", "Histopathology": "biotech", "Retinal fundus": "visibility"}
 CHIP = "px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm"
@@ -43,6 +52,7 @@ def card(p):
                   f'<div class="text-on-surface-variant text-mono-sm">{e(str(ours.get("model")))} · {ours.get("img_size")}px · held-out test split</div></div>')
     else:
         metric = '<p class="font-mono text-mono-sm text-on-surface-variant">Code published on GitHub · results to be published after GPU training</p>'
+    cav = f'<p class="font-mono text-mono-sm text-on-surface-variant">Note: {e(CAVEAT[p["name"]])}</p>' if p["name"] in CAVEAT and ours else ""
     fig = f'<img src="{e(p["figures"][0])}" alt="Results figure for {e(p["title"])}" loading="lazy" class="w-full rounded-md border border-outline-variant">' if p["figures"] else ""
     return f'''          <article class="h-full bg-surface-card border border-outline-variant rounded-md p-lg flex flex-col justify-between gap-md hover:border-primary transition-colors duration-state-change ease-state-change">
             <div class="flex flex-col gap-sm">
@@ -52,6 +62,7 @@ def card(p):
               </header>
               <p class="font-body text-body-sm text-on-surface-variant text-pretty">{e(p["summary"])}</p>
               {metric}
+              {cav}
               {fig}
             </div>
             <footer class="pt-sm border-t border-outline-variant flex flex-wrap items-center gap-lg">
