@@ -5,7 +5,7 @@ kaggle:
   type: dataset
   slug: aryashah2k/breast-ultrasound-images-dataset
   url: https://www.kaggle.com/datasets/aryashah2k/breast-ultrasound-images-dataset
-summary: Benign / malignant / normal on BUSI (780 images, small and noisy).
+summary: Benign, malignant or normal on BUSI (780 images, small and noisy).
 beat: Small data, so the win is strong regularisation, 5-fold ensembling and honest
   CV rather than bigger networks.
 ideas:

@@ -20,21 +20,21 @@ START, END = "<!-- MI-PROJECTS:START -->", "<!-- MI-PROJECTS:END -->"
 LABEL = {"auc": "AUC", "accuracy": "Accuracy", "macro_f1": "Macro-F1", "qwk": "QWK", "dice": "Dice", "iou": "IoU"}
 FIGS = ["gradcam.png", "predictions.png", "confusion.png", "roc.png", "curves.png"]  # first one is the card image
 CAVEAT = {
-    "02_pneumonia_xray": "Equal accuracy to the baseline; differences are within noise.",
-    "03_brain_tumor_mri": "Equivalent to the baseline (about 2 images apart).",
-    "04_covid_radiography": "Single run; modest gain on imbalanced classes.",
-    "06_breast_ultrasound": "117 test images; baseline used 10 epochs and 1 fold, ours 5 folds, so not like-for-like.",
-    "07_lung_colon_histopathology": "Saturated benchmark (both 99.94%); LC25000 is augmented, so near-duplicates may leak.",
-    "08_alzheimer_mri": "No baseline run; split by image (no patient IDs), so scores are likely optimistic.",
-    "09_lgg_mri_segmentation": "Not like-for-like: different encoder and 10 vs up to 40 epochs.",
+    "02_pneumonia_xray": "Same accuracy as the baseline; the small differences are within noise.",
+    "03_brain_tumor_mri": "Equivalent to the baseline, about two images apart.",
+    "04_covid_radiography": "Single run with a modest gain on the imbalanced classes.",
+    "06_breast_ultrasound": "Only 117 test images. The baseline ran 10 epochs on one fold and ours used 5 folds, so it is not a fair like-for-like comparison.",
+    "07_lung_colon_histopathology": "Both models score 99.94%, so the benchmark is saturated. LC25000 is augmented, so near-duplicates may leak across the split.",
+    "08_alzheimer_mri": "No baseline was run. The split is by image because there are no patient IDs, so the scores are probably optimistic.",
+    "09_lgg_mri_segmentation": "Not like-for-like: different encoder, and 10 versus up to 40 epochs.",
 }
 ICONS = {"Dermoscopy": "dermatology", "Chest X-ray": "pulmonology", "MRI": "neurology", "Microscopy": "microbiology",
          "Ultrasound": "monitor_heart", "Histopathology": "biotech", "Retinal fundus": "visibility"}
 ILLUS = {"01_skin_cancer": "img/projects/skin_cancer.svg", "10_aptos_diabetic_retinopathy": "img/projects/aptos_dr.svg"}
-PENDING = {"01_skin_cancer": "An earlier run was excluded after a data-leakage check (test set larger than the official one). A clean rerun on the official 495-image test split is in progress; no numbers are shown until it finishes.",
-           "10_aptos_diabetic_retinopathy": "Code published on GitHub \u00b7 results to be published after the final run."}
+PENDING = {"01_skin_cancer": "An earlier run was dropped after a leakage check showed a test set larger than the official one. A clean rerun on the official 495-image test split is in progress, so no numbers are shown yet.",
+           "10_aptos_diabetic_retinopathy": "The code is on GitHub. Results will be added after the final run."}
 SHORT = {"02_pneumonia_xray": "Pneumonia X-ray", "03_brain_tumor_mri": "Brain tumour MRI", "04_covid_radiography": "COVID radiography",
-         "05_malaria_cells": "Malaria cells", "06_breast_ultrasound": "Breast ultrasound", "07_lung_colon_histopathology": "Lung/colon histology",
+         "05_malaria_cells": "Malaria cells", "06_breast_ultrasound": "Breast ultrasound", "07_lung_colon_histopathology": "Lung and colon histology",
          "08_alzheimer_mri": "Alzheimer MRI", "09_lgg_mri_segmentation": "LGG segmentation (Dice)",
          "01_skin_cancer": "Skin cancer", "10_aptos_diabetic_retinopathy": "APTOS retinopathy"}
 NOT_LIKE = {"06_breast_ultrasound", "09_lgg_mri_segmentation"}
@@ -59,7 +59,7 @@ def card(p):
         metric = (f'<div class="font-mono text-mono-md tabular-nums text-on-surface">{LABEL[h[0]]} <b>{h[1]:.4f}</b>{delta}'
                   f'<div class="text-on-surface-variant text-mono-sm">{e(str(ours.get("model")))} · {ours.get("img_size")}px · held-out test split</div></div>')
     else:
-        metric = f'<p class="font-mono text-mono-sm text-on-surface-variant">{e(PENDING.get(p["name"], "Code published on GitHub \u00b7 results to be published after GPU training"))}</p>'
+        metric = f'<p class="font-mono text-mono-sm text-on-surface-variant">{e(PENDING.get(p["name"], "The code is on GitHub. Results will be added after GPU training"))}</p>'
     if not p["figures"] and p["name"] in ILLUS:
         p = dict(p, figures=[ILLUS[p["name"]]])
     cav = f'<p class="font-mono text-mono-sm text-on-surface-variant">Note: {e(CAVEAT[p["name"]])}</p>' if p["name"] in CAVEAT and ours else ""
@@ -118,10 +118,10 @@ def compare_html(projects):
     return f'''<div class="bg-surface-card border border-outline-variant rounded-md p-lg flex flex-col gap-md mb-lg">
           <div class="flex flex-wrap items-baseline justify-between gap-sm"><h3 class="font-headline text-title-md text-on-surface">Baseline vs. our model</h3>
             <div class="font-mono text-mono-sm text-on-surface-variant" style="display:flex;gap:14px;align-items:center"><span><span style="display:inline-block;width:11px;height:11px;border-radius:50%;border:2px solid #94a3b8;background:#fff;vertical-align:-1px"></span> ResNet50 baseline</span><span><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#1d4ed8;vertical-align:-2px"></span> Ours</span></div></div>
-          <p class="font-body text-body-sm text-on-surface-variant">Accuracy on the held-out test split (Dice for segmentation); both models use the identical split. The axis starts at 75%, not zero, so small differences look larger than they are.</p>
+          <p class="font-body text-body-sm text-on-surface-variant">Accuracy on the held-out test split (Dice for segmentation). Both models use the identical split. The axis starts at 75%, not zero, so small differences look bigger than they are.</p>
           <div style="display:flex;flex-direction:column;gap:14px">{"".join(rows)}
             <div class="font-mono text-mono-sm text-on-surface-variant" style="position:relative;height:16px">{axis}</div></div>
-          <p class="font-mono text-mono-sm text-on-surface-variant">\u2020 Not like-for-like: the baseline was trained for fewer epochs (and one fold for breast ultrasound; a different encoder for LGG). Skin cancer and APTOS are not shown until their final runs are published.</p>
+          <p class="font-mono text-mono-sm text-on-surface-variant">\u2020 Not like-for-like: the baseline was trained for fewer epochs (and on one fold for breast ultrasound, with a different encoder for LGG). Skin cancer and APTOS will appear once their final runs are published.</p>
         </div>'''
 
 
@@ -144,7 +144,7 @@ def metrics_html(projects):
         cells = ""
         for k, _ in cols:
             v = o["test"].get(k); bv = b["test"].get(k) if b else None
-            cells += f'<td {td}>' + (f'<b style="color:#1d4ed8">{v:.4f}</b>' if v is not None else "\u2013") + (f'<div style="color:#64748b">{bv:.4f}</div>' if bv is not None else "") + "</td>"
+            cells += f'<td {td}>' + (f'<b style="color:#1d4ed8">{v:.4f}</b>' if v is not None else "none") + (f'<div style="color:#64748b">{bv:.4f}</div>' if bv is not None else "") + "</td>"
         out.append(f'<tr style="border-bottom:1px solid #e2e8f0">{name}<td {td}>{o["test"].get("n", "")}</td>{cells}</tr>')
     return f'''<div class="bg-surface-card border border-outline-variant rounded-md p-lg flex flex-col gap-sm mb-lg">
           <h3 class="font-headline text-title-md text-on-surface">Performance metrics (held-out test split)</h3>

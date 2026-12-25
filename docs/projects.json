@@ -66,7 +66,7 @@
     "name": "03_brain_tumor_mri",
     "title": "Brain Tumour MRI Classification (4 classes)",
     "modality": "MRI",
-    "summary": "Glioma / meningioma / pituitary / no tumour.",
+    "summary": "Glioma, meningioma, pituitary or no tumour.",
     "kaggle": {
       "type": "dataset",
       "slug": "masoudnickparvar/brain-tumor-mri-dataset",
@@ -202,7 +202,7 @@
     "name": "06_breast_ultrasound",
     "title": "Breast Ultrasound Lesion Classification",
     "modality": "Ultrasound",
-    "summary": "Benign / malignant / normal on BUSI (780 images, small and noisy).",
+    "summary": "Benign, malignant or normal on BUSI (780 images, small and noisy).",
     "kaggle": {
       "type": "dataset",
       "slug": "aryashah2k/breast-ultrasound-images-dataset",
@@ -246,7 +246,7 @@
     "name": "07_lung_colon_histopathology",
     "title": "Lung and Colon Cancer Histopathology (LC25000)",
     "modality": "Histopathology",
-    "summary": "5-class tissue classification (lung/colon adenocarcinoma, benign, squamous).",
+    "summary": "5-class tissue classification (lung and colon adenocarcinoma, benign, squamous).",
     "kaggle": {
       "type": "dataset",
       "slug": "andrewmvd/lung-and-colon-cancer-histopathological-images",
@@ -290,7 +290,7 @@
     "name": "08_alzheimer_mri",
     "title": "Alzheimer's Disease Staging from MRI",
     "modality": "MRI",
-    "summary": "Non / very mild / mild / moderate demented slices. Imbalanced in the original data.",
+    "summary": "Non, very mild, mild or moderate demented slices. Imbalanced in the original data.",
     "kaggle": {
       "type": "dataset",
       "slug": "uraninjo/augmented-alzheimer-mri-dataset",
@@ -360,7 +360,7 @@
     "name": "10_aptos_diabetic_retinopathy",
     "title": "Diabetic Retinopathy Grading (APTOS 2019, QWK)",
     "modality": "Retinal fundus",
-    "summary": "5-grade DR severity as ordinal regression scored by quadratic weighted kappa. A real Kaggle competition with a public leaderboard.",
+    "summary": "5-grade DR severity as ordinal regression, scored by quadratic weighted kappa (APTOS 2019, a closed Kaggle competition).",
     "kaggle": {
       "type": "competition",
       "slug": "aptos2019-blindness-detection",

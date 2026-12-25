@@ -5,7 +5,7 @@ kaggle:
   type: dataset
   slug: masoudnickparvar/brain-tumor-mri-dataset
   url: https://www.kaggle.com/datasets/masoudnickparvar/brain-tumor-mri-dataset
-summary: Glioma / meningioma / pituitary / no tumour.
+summary: Glioma, meningioma, pituitary or no tumour.
 beat: Public CNNs already score high, so the edge comes from rigorous evaluation (macro-F1,
   per-class recall), ensembling and explainability.
 ideas:

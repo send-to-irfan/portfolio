@@ -5,7 +5,7 @@ kaggle:
   type: dataset
   slug: andrewmvd/lung-and-colon-cancer-histopathological-images
   url: https://www.kaggle.com/datasets/andrewmvd/lung-and-colon-cancer-histopathological-images
-summary: 5-class tissue classification (lung/colon adenocarcinoma, benign, squamous).
+summary: 5-class tissue classification (lung and colon adenocarcinoma, benign, squamous).
 beat: Accuracy saturates near 100 percent here, so contribute a robustness analysis
   with stain augmentation instead of chasing decimals.
 ideas:

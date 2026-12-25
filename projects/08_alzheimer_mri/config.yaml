@@ -5,7 +5,7 @@ kaggle:
   type: dataset
   slug: uraninjo/augmented-alzheimer-mri-dataset
   url: https://www.kaggle.com/datasets/uraninjo/augmented-alzheimer-mri-dataset
-summary: Non / very mild / mild / moderate demented slices. Imbalanced in the original
+summary: Non, very mild, mild or moderate demented slices. Imbalanced in the original
   data.
 beat: Class imbalance and augmented copies inflate public results. This project trains
   only on the ORIGINAL images (augmented folder excluded to avoid leaked copies),

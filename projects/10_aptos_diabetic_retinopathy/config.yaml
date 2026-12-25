@@ -6,8 +6,8 @@ kaggle:
   type: competition
   slug: aptos2019-blindness-detection
   url: https://www.kaggle.com/competitions/aptos2019-blindness-detection
-summary: 5-grade DR severity as ordinal regression scored by quadratic weighted kappa.
-  A real Kaggle competition with a public leaderboard.
+summary: 5-grade DR severity as ordinal regression, scored by quadratic weighted kappa (APTOS 2019, a closed Kaggle competition).
+ 
 beat: Strong entries used ensembles of high-resolution EfficientNets with regression
   and threshold optimisation. This config follows that recipe at Colab scale. Accept
   the competition rules on Kaggle first.
