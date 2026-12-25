@@ -10,9 +10,42 @@
       "url": "https://www.kaggle.com/datasets/fanconic/skin-cancer-malignant-vs-benign"
     },
     "repo_url": "https://github.com/send-to-irfan/maia-skin-cancer",
-    "ours": null,
-    "baseline": null,
-    "figures": []
+    "ours": {
+      "model": "convnext_small.fb_in22k_ft_in1k",
+      "img_size": 384,
+      "folds": 1,
+      "test": {
+        "accuracy": 0.896969696969697,
+        "balanced_accuracy": 0.8992592592592592,
+        "macro_f1": 0.8966389754381943,
+        "kappa": 0.7935222672064777,
+        "n": 495,
+        "auc": 0.9766255144032923,
+        "sensitivity": 0.9244444444444444,
+        "specificity": 0.8740740740740741
+      }
+    },
+    "baseline": {
+      "model": "resnet50.a1_in1k",
+      "img_size": 384,
+      "folds": 1,
+      "test": {
+        "accuracy": 0.9313131313131313,
+        "balanced_accuracy": 0.9325925925925926,
+        "macro_f1": 0.9309680065627564,
+        "kappa": 0.8619926199261992,
+        "n": 495,
+        "auc": 0.979127572016461,
+        "sensitivity": 0.9466666666666667,
+        "specificity": 0.9185185185185185
+      }
+    },
+    "figures": [
+      "img/01_skin_cancer_gradcam.png",
+      "img/01_skin_cancer_confusion.png",
+      "img/01_skin_cancer_roc.png",
+      "img/01_skin_cancer_curves.png"
+    ]
   },
   {
     "name": "02_pneumonia_xray",

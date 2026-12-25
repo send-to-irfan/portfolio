@@ -20,6 +20,7 @@ START, END = "<!-- MI-PROJECTS:START -->", "<!-- MI-PROJECTS:END -->"
 LABEL = {"auc": "AUC", "accuracy": "Accuracy", "macro_f1": "Macro-F1", "qwk": "QWK", "dice": "Dice", "iou": "IoU"}
 FIGS = ["gradcam.png", "predictions.png", "confusion.png", "roc.png", "curves.png"]  # first one is the card image
 CAVEAT = {
+    "01_skin_cancer": "The ResNet50 baseline scored higher (93.1% vs 89.7%), so ConvNeXt did not win here. An earlier run with duplicated test images was discarded.",
     "02_pneumonia_xray": "Same accuracy as the baseline; the small differences are within noise.",
     "03_brain_tumor_mri": "Equivalent to the baseline, about two images apart.",
     "04_covid_radiography": "Single run with a modest gain on the imbalanced classes.",
@@ -31,8 +32,7 @@ CAVEAT = {
 ICONS = {"Dermoscopy": "dermatology", "Chest X-ray": "pulmonology", "MRI": "neurology", "Microscopy": "microbiology",
          "Ultrasound": "monitor_heart", "Histopathology": "biotech", "Retinal fundus": "visibility"}
 ILLUS = {"01_skin_cancer": "img/projects/skin_cancer.svg", "10_aptos_diabetic_retinopathy": "img/projects/aptos_dr.svg"}
-PENDING = {"01_skin_cancer": "An earlier run was dropped after a leakage check showed a test set larger than the official one. A clean rerun on the official 495-image test split is in progress, so no numbers are shown yet.",
-           "10_aptos_diabetic_retinopathy": "The code is on GitHub. Results will be added after the final run."}
+PENDING = {"10_aptos_diabetic_retinopathy": "The code is on GitHub. Results will be added after the final run."}
 SHORT = {"02_pneumonia_xray": "Pneumonia X-ray", "03_brain_tumor_mri": "Brain tumour MRI", "04_covid_radiography": "COVID radiography",
          "05_malaria_cells": "Malaria cells", "06_breast_ultrasound": "Breast ultrasound", "07_lung_colon_histopathology": "Lung and colon histology",
          "08_alzheimer_mri": "Alzheimer MRI", "09_lgg_mri_segmentation": "LGG segmentation (Dice)",
@@ -121,7 +121,7 @@ def compare_html(projects):
           <p class="font-body text-body-sm text-on-surface-variant">Accuracy on the held-out test split (Dice for segmentation). Both models use the identical split. The axis starts at 75%, not zero, so small differences look bigger than they are.</p>
           <div style="display:flex;flex-direction:column;gap:14px">{"".join(rows)}
             <div class="font-mono text-mono-sm text-on-surface-variant" style="position:relative;height:16px">{axis}</div></div>
-          <p class="font-mono text-mono-sm text-on-surface-variant">\u2020 Not like-for-like: the baseline was trained for fewer epochs (and on one fold for breast ultrasound, with a different encoder for LGG). Skin cancer and APTOS will appear once their final runs are published.</p>
+          <p class="font-mono text-mono-sm text-on-surface-variant">\u2020 Not like-for-like: the baseline was trained for fewer epochs (and on one fold for breast ultrasound, with a different encoder for LGG). APTOS will appear once its final run is published.</p>
         </div>'''
 
 
