@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Illustration of a dermoscopy view of a skin lesion with ABCD annotations">
+<defs>
+<radialGradient id="skin" cx="50%" cy="50%" r="55%"><stop offset="0" stop-color="#f3d9c2"/><stop offset="1" stop-color="#dcae8c"/></radialGradient>
+<radialGradient id="les" cx="45%" cy="45%" r="60%"><stop offset="0" stop-color="#4a2c1d"/><stop offset=".6" stop-color="#7a4a30"/><stop offset="1" stop-color="#a9744f"/></radialGradient>
+<clipPath id="fov"><circle cx="280" cy="225" r="200"/></clipPath>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f172a"/><stop offset="1" stop-color="#1e293b"/></linearGradient>
+</defs>
+<rect width="800" height="450" fill="url(#bg)"/>
+<g clip-path="url(#fov)">
+<rect x="80" y="25" width="400" height="400" fill="url(#skin)"/>
+<g stroke="#c89874" stroke-width="1" opacity=".5" fill="none"><path d="M90 120q60 20 120 0t120 0t120 0"/><path d="M90 330q60-20 120 0t120 0t120 0"/><path d="M110 220q40 20 80 0t80 0t80 0t80 0"/></g>
+<path d="M230 150c30-35 90-40 125-10 35 25 45 70 25 105-15 35-60 55-100 50-45-5-85-30-90-70-3-30 5-55 40-75z" fill="url(#les)" opacity=".98"/>
+<path d="M255 175c25-20 60-18 80 2 22 20 22 52 5 72-20 22-58 24-82 8-26-18-28-57-3-82z" fill="#3b2216" opacity=".55"/>
+<g fill="#2a170e" opacity=".7"><circle cx="270" cy="215" r="5"/><circle cx="300" cy="190" r="4"/><circle cx="320" cy="230" r="6"/><circle cx="290" cy="245" r="4"/><circle cx="335" cy="205" r="3"/></g>
+<g stroke="#2a170e" stroke-width="1.4" opacity=".6" fill="none"><path d="M255 200q25 10 45-5t40 10"/><path d="M262 232q30-8 50 6"/><path d="M285 180q10 20 30 22"/></g>
+<path d="M205 245c-10 5-22 8-28 4" stroke="#5a3a28" stroke-width="3" fill="none" opacity=".6"/>
+</g>
+<circle cx="280" cy="225" r="200" fill="none" stroke="#020617" stroke-width="6"/>
+<g font-family="Inter,Arial,sans-serif" font-size="15" fill="#e2e8f0">
+<g stroke="#93c5fd" stroke-width="1.5" fill="none"><path d="M520 100H440l-70 60"/><path d="M520 180H460l-80 30"/><path d="M520 260H450l-60 10"/><path d="M520 340H430l-60-60"/></g>
+<g fill="#93c5fd"><circle cx="370" cy="160" r="4"/><circle cx="380" cy="210" r="4"/><circle cx="390" cy="270" r="4"/><circle cx="370" cy="280" r="4"/></g>
+<text x="530" y="105" font-weight="700">A · Asymmetry</text>
+<text x="530" y="185" font-weight="700">B · Irregular border</text>
+<text x="530" y="265" font-weight="700">C · Colour variation</text>
+<text x="530" y="345" font-weight="700">D · Diameter</text>
+<text x="530" y="125" font-size="12" fill="#94a3b8">halves do not mirror</text>
+<text x="530" y="205" font-size="12" fill="#94a3b8">notched, uneven edge</text>
+<text x="530" y="285" font-size="12" fill="#94a3b8">several browns in one lesion</text>
+<text x="530" y="365" font-size="12" fill="#94a3b8">larger lesions: higher risk</text>
+</g>
+<text x="24" y="436" font-family="Inter,Arial,sans-serif" font-size="12" fill="#94a3b8">Illustration of a dermoscopy view (not patient data)</text>
+</svg>

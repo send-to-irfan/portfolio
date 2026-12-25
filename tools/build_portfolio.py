@@ -30,6 +30,14 @@ CAVEAT = {
 }
 ICONS = {"Dermoscopy": "dermatology", "Chest X-ray": "pulmonology", "MRI": "neurology", "Microscopy": "microbiology",
          "Ultrasound": "monitor_heart", "Histopathology": "biotech", "Retinal fundus": "visibility"}
+ILLUS = {"01_skin_cancer": "img/projects/skin_cancer.svg", "10_aptos_diabetic_retinopathy": "img/projects/aptos_dr.svg"}
+PENDING = {"01_skin_cancer": "An earlier run was excluded after a data-leakage check (test set larger than the official one). A clean rerun on the official 495-image test split is in progress; no numbers are shown until it finishes.",
+           "10_aptos_diabetic_retinopathy": "Code published on GitHub \u00b7 results to be published after the final run."}
+SHORT = {"02_pneumonia_xray": "Pneumonia X-ray", "03_brain_tumor_mri": "Brain tumour MRI", "04_covid_radiography": "COVID radiography",
+         "05_malaria_cells": "Malaria cells", "06_breast_ultrasound": "Breast ultrasound", "07_lung_colon_histopathology": "Lung/colon histology",
+         "08_alzheimer_mri": "Alzheimer MRI", "09_lgg_mri_segmentation": "LGG segmentation (Dice)",
+         "01_skin_cancer": "Skin cancer", "10_aptos_diabetic_retinopathy": "APTOS retinopathy"}
+NOT_LIKE = {"06_breast_ultrasound", "09_lgg_mri_segmentation"}
 CHIP = "px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm"
 e = html.escape
 
@@ -51,9 +59,11 @@ def card(p):
         metric = (f'<div class="font-mono text-mono-md tabular-nums text-on-surface">{LABEL[h[0]]} <b>{h[1]:.4f}</b>{delta}'
                   f'<div class="text-on-surface-variant text-mono-sm">{e(str(ours.get("model")))} · {ours.get("img_size")}px · held-out test split</div></div>')
     else:
-        metric = '<p class="font-mono text-mono-sm text-on-surface-variant">Code published on GitHub · results to be published after GPU training</p>'
+        metric = f'<p class="font-mono text-mono-sm text-on-surface-variant">{e(PENDING.get(p["name"], "Code published on GitHub \u00b7 results to be published after GPU training"))}</p>'
+    if not p["figures"] and p["name"] in ILLUS:
+        p = dict(p, figures=[ILLUS[p["name"]]])
     cav = f'<p class="font-mono text-mono-sm text-on-surface-variant">Note: {e(CAVEAT[p["name"]])}</p>' if p["name"] in CAVEAT and ours else ""
-    fig = f'<img src="{e(p["figures"][0])}" alt="Results figure for {e(p["title"])}" loading="lazy" class="w-full rounded-md border border-outline-variant">' if p["figures"] else ""
+    fig = f'<img src="{e(p["figures"][0])}" alt="{"Illustration" if p["figures"][0].endswith(".svg") else "Results figure"} for {e(p["title"])}" loading="lazy" class="w-full rounded-md border border-outline-variant">' if p["figures"] else ""
     return f'''          <article class="h-full bg-surface-card border border-outline-variant rounded-md p-lg flex flex-col justify-between gap-md hover:border-primary transition-colors duration-state-change ease-state-change">
             <div class="flex flex-col gap-sm">
               <header class="flex items-start justify-between gap-md">
@@ -72,6 +82,74 @@ def card(p):
                 <span class="material-symbols-outlined text-title-md" aria-hidden="true">database</span>Dataset</a>
             </footer>
           </article>'''
+
+
+def pct(v):
+    return f"{v * 100:.2f}%"
+
+
+def compare_html(projects):
+    lo, hi, ticks = 0.75, 1.0, [0.75, 0.80, 0.85, 0.90, 0.95, 1.00]
+    x = lambda v: max(0, min(100, (v - lo) / (hi - lo) * 100))
+    rows = []
+    for p in projects:
+        o, b = p["ours"], p["baseline"]
+        key = "dice" if p["name"] == "09_lgg_mri_segmentation" else "accuracy"
+        if not o or o["test"].get(key) is None:
+            continue
+        ov = o["test"][key]; bv = b["test"].get(key) if b else None
+        grid = "".join(f'<span style="position:absolute;left:{x(t):.2f}%;top:0;bottom:0;width:1px;background:#e2e8f0"></span>' for t in ticks)
+        line = dot_b = ""
+        if bv is not None:
+            line = f'<span style="position:absolute;left:{x(min(ov, bv)):.2f}%;width:{abs(x(ov) - x(bv)):.2f}%;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:{"#16a34a" if ov >= bv else "#dc2626"};opacity:.55"></span>'
+            dot_b = f'<span title="ResNet50 baseline {pct(bv)}" style="position:absolute;left:{x(bv):.2f}%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#fff;border:2px solid #94a3b8;box-sizing:border-box"></span>'
+        dot_o = f'<span title="Ours {pct(ov)}" style="position:absolute;left:{x(ov):.2f}%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#1d4ed8;box-shadow:0 0 0 2px #fff"></span>'
+        if bv is None:
+            right = f'<b style="color:#1d4ed8">{pct(ov)}</b> <span style="color:#64748b">no baseline run</span>'
+        else:
+            d = (ov - bv) * 100
+            col = "#16a34a" if d >= 0.5 else "#dc2626" if d <= -0.5 else "#64748b"
+            right = f'<span style="color:#64748b">{pct(bv)} \u2192</span> <b style="color:#1d4ed8">{pct(ov)}</b> <b style="color:{col}">{d:+.2f}</b>'
+        mark = "\u2020" if p["name"] in NOT_LIKE else ""
+        rows.append(f'''<div style="display:flex;flex-direction:column;gap:4px">
+            <div class="font-mono text-mono-sm" style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span class="text-on-surface">{e(SHORT[p["name"]])}{mark}</span><span>{right}</span></div>
+            <div style="position:relative;height:22px;border-radius:4px;background:#f8fafc">{grid}{line}{dot_b}{dot_o}</div></div>''')
+    axis = "".join(f'<span style="position:absolute;left:{x(t):.2f}%;transform:translateX(-50%)">{int(t * 100)}%</span>' for t in ticks)
+    return f'''<div class="bg-surface-card border border-outline-variant rounded-md p-lg flex flex-col gap-md mb-lg">
+          <div class="flex flex-wrap items-baseline justify-between gap-sm"><h3 class="font-headline text-title-md text-on-surface">Baseline vs. our model</h3>
+            <div class="font-mono text-mono-sm text-on-surface-variant" style="display:flex;gap:14px;align-items:center"><span><span style="display:inline-block;width:11px;height:11px;border-radius:50%;border:2px solid #94a3b8;background:#fff;vertical-align:-1px"></span> ResNet50 baseline</span><span><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#1d4ed8;vertical-align:-2px"></span> Ours</span></div></div>
+          <p class="font-body text-body-sm text-on-surface-variant">Accuracy on the held-out test split (Dice for segmentation); both models use the identical split. The axis starts at 75%, not zero, so small differences look larger than they are.</p>
+          <div style="display:flex;flex-direction:column;gap:14px">{"".join(rows)}
+            <div class="font-mono text-mono-sm text-on-surface-variant" style="position:relative;height:16px">{axis}</div></div>
+          <p class="font-mono text-mono-sm text-on-surface-variant">\u2020 Not like-for-like: the baseline was trained for fewer epochs (and one fold for breast ultrasound; a different encoder for LGG). Skin cancer and APTOS are not shown until their final runs are published.</p>
+        </div>'''
+
+
+def metrics_html(projects):
+    cols = [("auc", "AUC"), ("accuracy", "Accuracy"), ("macro_f1", "Macro-F1"), ("balanced_accuracy", "Bal. acc."), ("sensitivity", "Sensitivity"), ("specificity", "Specificity")]
+    th = 'class="font-mono text-mono-sm text-on-surface-variant" style="text-align:right;padding:8px 10px;white-space:nowrap"'
+    out = [f'<tr style="border-bottom:1px solid #cbd5e1"><th class="font-mono text-mono-sm text-on-surface-variant" style="text-align:left;padding:8px 10px">Project</th><th {th}>Test n</th>' + "".join(f"<th {th}>{n}</th>" for _, n in cols) + "</tr>"]
+    for p in projects:
+        o, b = p["ours"], p["baseline"]
+        if not o:
+            continue
+        td = 'style="text-align:right;padding:6px 10px;white-space:nowrap" class="font-mono text-mono-sm tabular-nums"'
+        name = f'<td style="padding:6px 10px;white-space:nowrap" class="font-body text-body-sm text-on-surface">{e(SHORT[p["name"]].replace(" (Dice)", ""))}<div class="font-mono text-mono-sm text-on-surface-variant">{e(str(o.get("model")))}</div></td>'
+        if p["name"] == "09_lgg_mri_segmentation":
+            def seg(m):
+                return f'Dice {m["test"]["dice"]:.4f} \u00b7 IoU {m["test"]["iou"]:.4f}'
+            cell = f'<td colspan="6" {td}><b style="color:#1d4ed8">{seg(o)}</b>' + (f'<div style="color:#64748b">baseline {seg(b)}</div>' if b else "") + "</td>"
+            out.append(f'<tr style="border-bottom:1px solid #e2e8f0">{name}<td {td}>{o["test"].get("n", "")}</td>{cell}</tr>')
+            continue
+        cells = ""
+        for k, _ in cols:
+            v = o["test"].get(k); bv = b["test"].get(k) if b else None
+            cells += f'<td {td}>' + (f'<b style="color:#1d4ed8">{v:.4f}</b>' if v is not None else "\u2013") + (f'<div style="color:#64748b">{bv:.4f}</div>' if bv is not None else "") + "</td>"
+        out.append(f'<tr style="border-bottom:1px solid #e2e8f0">{name}<td {td}>{o["test"].get("n", "")}</td>{cells}</tr>')
+    return f'''<div class="bg-surface-card border border-outline-variant rounded-md p-lg flex flex-col gap-sm mb-lg">
+          <h3 class="font-headline text-title-md text-on-surface">Performance metrics (held-out test split)</h3>
+          <p class="font-body text-body-sm text-on-surface-variant">Blue: our model. Grey underneath: the ResNet50 baseline on the same split. Single runs, no confidence intervals.</p>
+          <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse">{"".join(out)}</table></div></div>'''
 
 
 def slim(m):
@@ -106,7 +184,7 @@ def main():
     page = DOCS / "index.html"
     t = page.read_text(encoding="utf-8")
     assert START in t and END in t, "markers missing in docs/index.html (run tools/patch_portfolio_page.py first)"
-    cards = '        <div class="grid grid-cols-1 md:grid-cols-2 gap-lg items-stretch">\n' + "\n".join(card(p) for p in projects) + "\n        </div>"
+    cards = '        ' + compare_html(projects) + '\n        ' + metrics_html(projects) + '\n        <div class="grid grid-cols-1 md:grid-cols-2 gap-lg items-stretch">\n' + "\n".join(card(p) for p in projects) + "\n        </div>"
     i, j = t.index(START) + len(START), t.index(END)
     page.write_text(t[:i] + "\n" + cards + "\n        " + t[j:], encoding="utf-8")
     json.dump(projects, open(DOCS / "projects.json", "w"), indent=2)
