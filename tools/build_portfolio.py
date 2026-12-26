@@ -20,6 +20,7 @@ START, END = "<!-- MI-PROJECTS:START -->", "<!-- MI-PROJECTS:END -->"
 LABEL = {"auc": "AUC", "accuracy": "Accuracy", "macro_f1": "Macro-F1", "qwk": "QWK", "dice": "Dice", "iou": "IoU"}
 FIGS = ["gradcam.png", "predictions.png", "confusion.png", "roc.png", "curves.png"]  # first one is the card image
 CAVEAT = {
+    "10_aptos_diabetic_retinopathy": "Scored on a 550-image hold-out of the public training labels, not the hidden competition test set, so it is not comparable to leaderboard scores. The baseline used 10 epochs and 1 fold; ours used 20 epochs and 5 folds.",
     "01_skin_cancer": "The ResNet50 baseline scored higher (93.1% vs 89.7%), so ConvNeXt did not win here. An earlier run with duplicated test images was discarded.",
     "02_pneumonia_xray": "Same accuracy as the baseline; the small differences are within noise.",
     "03_brain_tumor_mri": "Equivalent to the baseline, about two images apart.",
@@ -32,12 +33,12 @@ CAVEAT = {
 ICONS = {"Dermoscopy": "dermatology", "Chest X-ray": "pulmonology", "MRI": "neurology", "Microscopy": "microbiology",
          "Ultrasound": "monitor_heart", "Histopathology": "biotech", "Retinal fundus": "visibility"}
 ILLUS = {"01_skin_cancer": "img/projects/skin_cancer.svg", "10_aptos_diabetic_retinopathy": "img/projects/aptos_dr.svg"}
-PENDING = {"10_aptos_diabetic_retinopathy": "The code is on GitHub. Results will be added after the final run."}
+PENDING = {}
 SHORT = {"02_pneumonia_xray": "Pneumonia X-ray", "03_brain_tumor_mri": "Brain tumour MRI", "04_covid_radiography": "COVID radiography",
          "05_malaria_cells": "Malaria cells", "06_breast_ultrasound": "Breast ultrasound", "07_lung_colon_histopathology": "Lung and colon histology",
          "08_alzheimer_mri": "Alzheimer MRI", "09_lgg_mri_segmentation": "LGG segmentation (Dice)",
          "01_skin_cancer": "Skin cancer", "10_aptos_diabetic_retinopathy": "APTOS retinopathy"}
-NOT_LIKE = {"06_breast_ultrasound", "09_lgg_mri_segmentation"}
+NOT_LIKE = {"06_breast_ultrasound", "09_lgg_mri_segmentation", "10_aptos_diabetic_retinopathy"}
 CHIP = "px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-outline-variant font-mono text-mono-sm"
 e = html.escape
 
@@ -121,7 +122,7 @@ def compare_html(projects):
           <p class="font-body text-body-sm text-on-surface-variant">Accuracy on the held-out test split (Dice for segmentation). Both models use the identical split. The axis starts at 75%, not zero, so small differences look bigger than they are.</p>
           <div style="display:flex;flex-direction:column;gap:14px">{"".join(rows)}
             <div class="font-mono text-mono-sm text-on-surface-variant" style="position:relative;height:16px">{axis}</div></div>
-          <p class="font-mono text-mono-sm text-on-surface-variant">\u2020 Not like-for-like: the baseline was trained for fewer epochs (and on one fold for breast ultrasound, with a different encoder for LGG). APTOS will appear once its final run is published.</p>
+          <p class="font-mono text-mono-sm text-on-surface-variant">\u2020 Not like-for-like: the baseline was trained for fewer epochs (and on one fold for breast ultrasound and APTOS, with a different encoder for LGG).</p>
         </div>'''
 
 

@@ -400,8 +400,31 @@
       "url": "https://www.kaggle.com/competitions/aptos2019-blindness-detection"
     },
     "repo_url": "https://github.com/send-to-irfan/maia-aptos-diabetic-retinopathy",
-    "ours": null,
-    "baseline": null,
-    "figures": []
+    "ours": {
+      "model": "tf_efficientnet_b4.ns_jft_in1k",
+      "img_size": 384,
+      "folds": 5,
+      "test": {
+        "qwk": 0.9108142320608451,
+        "accuracy": 0.8145454545454546,
+        "mae": 0.28713314034129406,
+        "n": 550
+      }
+    },
+    "baseline": {
+      "model": "resnet50.a1_in1k",
+      "img_size": 384,
+      "folds": 1,
+      "test": {
+        "qwk": 0.8953911961696487,
+        "accuracy": 0.7581818181818182,
+        "mae": 0.32665480505336414,
+        "n": 550
+      }
+    },
+    "figures": [
+      "img/10_aptos_diabetic_retinopathy_confusion.png",
+      "img/10_aptos_diabetic_retinopathy_curves.png"
+    ]
   }
 ]
