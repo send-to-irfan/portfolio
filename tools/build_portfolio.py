@@ -79,10 +79,29 @@ def card(p):
             <footer class="pt-sm border-t border-outline-variant flex flex-wrap items-center gap-lg">
               <a href="{e(p["repo_url"])}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-xs font-label text-label-md text-primary hover:underline">
                 <span class="material-symbols-outlined text-title-md" aria-hidden="true">code</span>Source code</a>
+              <a href="{e(p["repo_url"])}#methodology-and-experimental-setup" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-xs font-label text-label-md text-on-surface hover:text-primary">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">science</span>Method</a>
               <a href="{e(p["kaggle"]["url"])}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-xs font-label text-label-md text-on-surface hover:text-primary">
                 <span class="material-symbols-outlined text-title-md" aria-hidden="true">database</span>Dataset</a>
             </footer>
           </article>'''
+
+
+def method_html():
+    items = [
+        ("Data split", "A fixed 15% test set is held out once (seed 42) and never used to choose a model. Splits are stratified by label, and by patient for the LGG segmentation. Another 15% is used for validation and early stopping."),
+        ("Models and training", "Pretrained ConvNeXt, EfficientNet or a U-Net, fine-tuned with AdamW, a cosine schedule, mixed precision, EMA weights and flip test-time augmentation. Epochs range from 8 to 40 and batch sizes from 16 to 64, depending on the project."),
+        ("Baseline", "A plain ResNet50 (U-Net with ResNet34 for segmentation), 10 epochs, no extras, trained on the identical split."),
+        ("Metrics", "Accuracy, balanced accuracy, macro-F1, AUC, sensitivity and specificity. Quadratic weighted kappa for APTOS, Dice and IoU for segmentation."),
+        ("Explainability", "Grad-CAM heat maps for the classifiers and prediction overlays for segmentation. They are a sanity check, not proof."),
+        ("Limits", "One seed per run, image-level splits where the datasets have no patient IDs, no external test sets. Differences of a point or two are within noise."),
+        ("Next", "Several seeds, external validation sets, and patient-level splits wherever IDs exist."),
+    ]
+    rows = "".join(f'<div style="display:grid;grid-template-columns:minmax(110px,150px) 1fr;gap:12px;padding:8px 0;border-top:1px solid #e7e2d9"><dt class="font-label text-label-md text-on-surface">{e(k)}</dt><dd class="font-body text-body-sm text-on-surface-variant text-pretty" style="margin:0">{e(v)}</dd></div>' for k, v in items)
+    return f'''<div class="bg-surface-card border border-outline-variant rounded-md p-lg flex flex-col gap-sm mb-lg">
+          <h3 class="font-headline text-title-md text-on-surface">How every project is run</h3>
+          <dl style="margin:0">{rows}</dl>
+          <p class="font-body text-body-sm text-on-surface-variant">Each repository README has the full setup table and its own notes on what went wrong.</p></div>'''
 
 
 def pct(v):
@@ -185,7 +204,7 @@ def main():
     page = DOCS / "index.html"
     t = page.read_text(encoding="utf-8")
     assert START in t and END in t, "markers missing in docs/index.html (run tools/patch_portfolio_page.py first)"
-    cards = '        ' + compare_html(projects) + '\n        ' + metrics_html(projects) + '\n        <div class="grid grid-cols-1 md:grid-cols-2 gap-lg items-stretch">\n' + "\n".join(card(p) for p in projects) + "\n        </div>"
+    cards = '        ' + method_html() + '\n        ' + compare_html(projects) + '\n        ' + metrics_html(projects) + '\n        <div class="grid grid-cols-1 md:grid-cols-2 gap-lg items-stretch">\n' + "\n".join(card(p) for p in projects) + "\n        </div>"
     i, j = t.index(START) + len(START), t.index(END)
     page.write_text(t[:i] + "\n" + cards + "\n        " + t[j:], encoding="utf-8")
     json.dump(projects, open(DOCS / "projects.json", "w"), indent=2)
