@@ -9,7 +9,7 @@
       "slug": "fanconic/skin-cancer-malignant-vs-benign",
       "url": "https://www.kaggle.com/datasets/fanconic/skin-cancer-malignant-vs-benign"
     },
-    "repo_url": "https://github.com/send-to-irfan/maia-skin-cancer",
+    "repo_url": "https://github.com/send-to-irfan/skin-cancer",
     "ours": {
       "model": "convnext_small.fb_in22k_ft_in1k",
       "img_size": 384,
@@ -57,7 +57,7 @@
       "slug": "paultimothymooney/chest-xray-pneumonia",
       "url": "https://www.kaggle.com/datasets/paultimothymooney/chest-xray-pneumonia"
     },
-    "repo_url": "https://github.com/send-to-irfan/maia-pneumonia-xray",
+    "repo_url": "https://github.com/send-to-irfan/pneumonia-xray",
     "ours": {
       "model": "convnext_small.fb_in22k_ft_in1k",
       "img_size": 384,
@@ -105,7 +105,7 @@
       "slug": "masoudnickparvar/brain-tumor-mri-dataset",
       "url": "https://www.kaggle.com/datasets/masoudnickparvar/brain-tumor-mri-dataset"
     },
-    "repo_url": "https://github.com/send-to-irfan/maia-brain-tumor-mri",
+    "repo_url": "https://github.com/send-to-irfan/brain-tumor-mri",
     "ours": {
       "model": "convnext_small.fb_in22k_ft_in1k",
       "img_size": 384,
@@ -149,7 +149,7 @@
       "slug": "tawsifurrahman/covid19-radiography-database",
       "url": "https://www.kaggle.com/datasets/tawsifurrahman/covid19-radiography-database"
     },
-    "repo_url": "https://github.com/send-to-irfan/maia-covid-radiography",
+    "repo_url": "https://github.com/send-to-irfan/covid-radiography",
     "ours": {
       "model": "convnext_small.fb_in22k_ft_in1k",
       "img_size": 320,
@@ -193,7 +193,7 @@
       "slug": "iarunava/cell-images-for-detecting-malaria",
       "url": "https://www.kaggle.com/datasets/iarunava/cell-images-for-detecting-malaria"
     },
-    "repo_url": "https://github.com/send-to-irfan/maia-malaria-cells",
+    "repo_url": "https://github.com/send-to-irfan/malaria-cells",
     "ours": {
       "model": "efficientnet_b0.ra_in1k",
       "img_size": 128,
@@ -241,7 +241,7 @@
       "slug": "aryashah2k/breast-ultrasound-images-dataset",
       "url": "https://www.kaggle.com/datasets/aryashah2k/breast-ultrasound-images-dataset"
     },
-    "repo_url": "https://github.com/send-to-irfan/maia-breast-ultrasound",
+    "repo_url": "https://github.com/send-to-irfan/breast-ultrasound",
     "ours": {
       "model": "convnext_small.fb_in22k_ft_in1k",
       "img_size": 320,
@@ -285,7 +285,7 @@
       "slug": "andrewmvd/lung-and-colon-cancer-histopathological-images",
       "url": "https://www.kaggle.com/datasets/andrewmvd/lung-and-colon-cancer-histopathological-images"
     },
-    "repo_url": "https://github.com/send-to-irfan/maia-lung-colon-histopathology",
+    "repo_url": "https://github.com/send-to-irfan/lung-colon-histopathology",
     "ours": {
       "model": "convnext_small.fb_in22k_ft_in1k",
       "img_size": 256,
@@ -329,7 +329,7 @@
       "slug": "uraninjo/augmented-alzheimer-mri-dataset",
       "url": "https://www.kaggle.com/datasets/uraninjo/augmented-alzheimer-mri-dataset"
     },
-    "repo_url": "https://github.com/send-to-irfan/maia-alzheimer-mri",
+    "repo_url": "https://github.com/send-to-irfan/alzheimer-mri",
     "ours": {
       "model": "convnext_small.fb_in22k_ft_in1k",
       "img_size": 256,
@@ -361,7 +361,7 @@
       "slug": "mateuszbuda/lgg-mri-segmentation",
       "url": "https://www.kaggle.com/datasets/mateuszbuda/lgg-mri-segmentation"
     },
-    "repo_url": "https://github.com/send-to-irfan/maia-lgg-mri-segmentation",
+    "repo_url": "https://github.com/send-to-irfan/lgg-mri-segmentation",
     "ours": {
       "model": "Unet-efficientnet-b4",
       "img_size": 256,
@@ -399,7 +399,7 @@
       "slug": "aptos2019-blindness-detection",
       "url": "https://www.kaggle.com/competitions/aptos2019-blindness-detection"
     },
-    "repo_url": "https://github.com/send-to-irfan/maia-aptos-diabetic-retinopathy",
+    "repo_url": "https://github.com/send-to-irfan/aptos-diabetic-retinopathy",
     "ours": {
       "model": "tf_efficientnet_b4.ns_jft_in1k",
       "img_size": 384,
