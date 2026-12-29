@@ -20,7 +20,7 @@ START, END = "<!-- MI-PROJECTS:START -->", "<!-- MI-PROJECTS:END -->"
 LABEL = {"auc": "AUC", "accuracy": "Accuracy", "macro_f1": "Macro-F1", "qwk": "QWK", "dice": "Dice", "iou": "IoU"}
 FIGS = ["gradcam.png", "predictions.png", "confusion.png", "roc.png", "curves.png"]  # first one is the card image
 CAVEAT = {
-    "10_aptos_diabetic_retinopathy": "Scored on a 550-image hold-out of the public training labels, not the hidden competition test set, so it is not comparable to leaderboard scores. The baseline used 10 epochs and 1 fold; ours used 20 epochs and 5 folds.",
+    "10_aptos_diabetic_retinopathy": "QWK 0.911 is on a 550-image hold-out of the public training labels. A late submission to the closed competition scored 0.914 private and 0.762 public QWK on the hidden test set (unranked, no medal; the gap between the two was not investigated). The baseline used 10 epochs and 1 fold; ours used 20 epochs and 5 folds.",
     "01_skin_cancer": "The ResNet50 baseline scored higher (93.1% vs 89.7%), so ConvNeXt did not win here. An earlier run with duplicated test images was discarded.",
     "02_pneumonia_xray": "Same accuracy as the baseline; the small differences are within noise.",
     "03_brain_tumor_mri": "Equivalent to the baseline, about two images apart.",
